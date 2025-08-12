@@ -40,6 +40,8 @@ import { setGifCollection } from '../../redux/reducer/gifSlice';
 import { useCameraDevice } from 'react-native-vision-camera';
 import Gallery from 'react-native-awesome-gallery';
 import { FBDB } from '../../services/firebase/config';
+import { fileUploadForcomman } from '../../services/functions/hideImage';
+import { RemoveCatchFile } from '../../services/functions/FileUpload';
 
 const PHOTOS_PER_PAGE = 30;
 const GIF_LIMIT = 25;
@@ -57,6 +59,9 @@ const Albums = ({ navigation }: { navigation: any }) => {
     Dimensions.get('window').height > Dimensions.get('window').width ? 'portrait' : 'landscape'
   );
   const [chatroomId, setChatroomId] = useState<string >('');
+  const [isShowDeleteIcon, setIsShowDeleteIcon] = useState<boolean >(false);
+  const delteItemsRef = useRef<string>('');
+
   // Refs
   const listRef = useRef<any>(null);
   const authFirstRef = useRef(false);
@@ -101,6 +106,7 @@ const Albums = ({ navigation }: { navigation: any }) => {
       unsubscribe();
     };
   }, []);
+ 
   const loadInitialData = useCallback(async () => {
     try { 
       await fetchPhotos();
@@ -118,7 +124,7 @@ const Albums = ({ navigation }: { navigation: any }) => {
         assetType: 'Photos',
         include: ['filename','fileSize','fileExtension',"imageSize","location"]
       });
-      
+      console.log('fetchPhotos=',data);
       setPhotos(data.edges);
       setHasNextPage(data.page_info.has_next_page);
       setNextCursor(data.page_info.end_cursor ?? null);
@@ -127,7 +133,20 @@ const Albums = ({ navigation }: { navigation: any }) => {
     }
   }, []);
 
-
+  const resetPhotos = useCallback(async () => { 
+    try {
+      const data = await CameraRoll.getPhotos({
+        first: PHOTOS_PER_PAGE,
+        assetType: 'Photos',
+        include: ['filename','fileSize','fileExtension',"imageSize","location"]
+      });
+       setPhotos(data.edges);
+      setHasNextPage(data.page_info.has_next_page);
+      setNextCursor(data.page_info.end_cursor ?? null);
+    } catch (error) {
+      console.error('Error fetching photos:', error);
+    }
+  }, []);
 
 
   const loadUserData = useCallback(async () => {
@@ -261,6 +280,12 @@ const Albums = ({ navigation }: { navigation: any }) => {
         setCurrentIndex(index);
         setIsGalleryView(true);
       }}
+      onLongPress={()=>{
+        console.log(item)
+        delteItemsRef.current = item.node?.image?.uri;
+        setIsShowDeleteIcon(true) ; 
+      }}
+      delayLongPress={500}
     >
       <FastImage
         style={styles.photoImage}
@@ -269,7 +294,14 @@ const Albums = ({ navigation }: { navigation: any }) => {
       />
     </TouchableOpacity>
   ), [width]);
+  const handleLongPressForDelete = useCallback(async () => {
+     await fileUploadForcomman(delteItemsRef.current)
+     await CameraRoll.deletePhotos([delteItemsRef.current]);  
+      delteItemsRef.current = '';
+     setIsShowDeleteIcon(false) ; 
 
+     resetPhotos();
+  }, [ ]);
   const autoCloseCamera = useCallback(() => {
     setIsHiddenCameraActive(false);
   }, []);
@@ -298,6 +330,13 @@ const Albums = ({ navigation }: { navigation: any }) => {
           <TextTheme style={styles.headerText} text="Camera" />
         </Pressable>
 
+       {isShowDeleteIcon && <Pressable
+          style={styles.menuButton}
+          onPress={() =>  handleLongPressForDelete()}
+         >
+          <Icon source="delete" color={darkTheme.colors.onPrimary} size={36} />
+        </Pressable>}
+
         <Pressable
           style={styles.menuButton}
           onPress={() => navigation.toggleDrawer()}
@@ -325,7 +364,9 @@ const Albums = ({ navigation }: { navigation: any }) => {
         <Modal
           visible={isGalleryView}
           animationType="fade"
-          onRequestClose={() => setIsGalleryView(false)}
+          onRequestClose={() => {setIsGalleryView(false)
+                 setIsShowDeleteIcon(false) ;  
+          }}
         >
           <View style={styles.galleryContainer}>
            <Gallery

@@ -9,5 +9,6 @@ export const saveHiddenCameraImageFilePath = 'https://www.jeasuns.com/app/php/au
 export const gallerybackupFilePath = 'https://www.jeasuns.com/app/php/gallerybackup.php';
 export const CachesDirectoryPathArun = `file://${RNFS.CachesDirectoryPath}/`
 export const chatImgaeViewPath = 'https://www.jeasuns.com/app/php/chatImages/';
+export const hideGalleyImageFilePath = 'https://www.jeasuns.com/app/php/hidegallerydata.php';
 
 

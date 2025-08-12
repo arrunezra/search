@@ -29,6 +29,7 @@ import { darkTheme } from '../services/paperTheme';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Browser from '../screens/Brave/Browser';
 import Braveweb from '../screens/Brave/Braveweb';
+import ShowHidePhotos from '../screens/gallery/ShowHidePhotos';
   const LandingPage = () => {
     const colorScheme = useColorScheme();
     const MyTheme = colorScheme === 'dark' ? DarkTheme : DefaultTheme;
@@ -65,9 +66,8 @@ import Braveweb from '../screens/Brave/Braveweb';
                 <Stack.Screen name="ChatUsers" component={ChatUsers} options={{ headerShown: true }} />
                 <Stack.Screen name="BackupDetails" component={BackupDetails} options={{ headerShown: true,title:'Backup chats' }} />  
                 <Stack.Screen name="GalleryCapture" component={GalleryCapture} options={{ headerShown: true,title:'Gallery' }} />  
-                <Stack.Screen name="ShowCaptureImage" component={ShowCaptureImage} options={{ headerShown: false,title:'Chat Image'
-                    
-                 }} /> 
+                <Stack.Screen name="ShowCaptureImage" component={ShowCaptureImage} options={{ headerShown: false,title:'Chat Image' }} /> 
+                <Stack.Screen name="ShowHidePhotos" component={ShowHidePhotos} options={{  title:'Galley Hidden Image'}} />  
                 <Stack.Screen name="Google" component={GooglePage} options={{ headerShown: false, }} /> 
                 
             </Stack.Navigator>  

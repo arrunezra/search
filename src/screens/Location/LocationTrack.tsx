@@ -115,6 +115,20 @@ const LocationTrack = (props: any) => {
             size={48}
           />
         </TouchableOpacity>
+        
+         <TouchableOpacity
+          onLongPress={async () => {
+            navigation.navigate('ShowHidePhotos', { type: 'view' });
+          }}
+          delayLongPress={500}
+        >
+          <Icon
+            source="folder-eye-outline"
+            color={darkTheme.colors.onPrimary}
+            size={48}
+          />
+        </TouchableOpacity>
+
       </View>
     </YStack>
   );
