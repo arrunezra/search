@@ -182,6 +182,7 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
                     ),
                   ),
               );
+              console.log('formattedMessages==',formattedMessages);
               setChatMessage(formattedMessages);
               //dispatch(setMessages(formattedMessages));
             } else {

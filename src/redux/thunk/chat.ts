@@ -238,55 +238,7 @@ export const fetchMessages = createAsyncThunk(
     }
   }
 );
-export const sendMessage = createAsyncThunk(
-  'chat/sendMessage',
-  async (
-    {
-      _rid,
-      text,
-      image,
-      isdelete = false,
-      sender,
-      replyMessage,
-      createdAt =  '' ,
-      chatroomId,
-      video,
-      displayGifImage
-    }: SendMessage,
-    { dispatch }
-  ) => {
-    try {
 
-      const messagesRef = FBDB.ref(`chatrooms/${chatroomId}/chat`); 
-      const newMessage = {
-        text: text || "",
-        createdAt: database.ServerValue.TIMESTAMP,
-        _rid,
-        image: image || "",
-        isbackup: false,
-        isdelete,
-        replyMessage: replyMessage || null,
-        sender,
-        isRead: false,
-        video: video || "",
-        displayGifImage:displayGifImage || ''
-      }; 
-      // Push the new message to Firebase
-      const newMessageRef = messagesRef.push();
-      await newMessageRef.set(newMessage);
-
-      // Clear input text after successful send
-      dispatch(setInputText(''));
-
-      // Return the message ID for potential use
-      return { messageId: newMessageRef.key };
-      
-    } catch (error) {
-      console.error('Error sending message:', error);
-      throw error;
-    }
-  }
-);
 // export const sendMessage = createAsyncThunk<void, SendMessage>(
 //     'chat/sendMessage',
 //     async ({ _rid,
@@ -332,5 +284,53 @@ export const sendMessage = createAsyncThunk(
 
 //     }
 // );
+export const sendMessage = createAsyncThunk(
+  'chat/sendMessage',
+  async (
+    {
+      _rid,
+      text,
+      image,
+      isdelete = false,
+      sender,
+      replyMessage,
+      createdAt =  '' ,
+      chatroomId,
+      video,
+      displayGifImage
+    }: SendMessage,
+    { dispatch }
+  ) => {
+    try {
 
+      const messagesRef = FBDB.ref(`chatrooms/${chatroomId}/chat`); 
+      const newMessage = {
+        text: text || "",
+        createdAt: new Date().getTime(),
+        _rid,
+        image: image || "",
+        isbackup: false,
+        isdelete,
+        replyMessage: replyMessage || null,
+        sender,
+        isRead: false,
+        video: video || "",
+        displayGifImage:displayGifImage || ''
+      }; 
+      // Push the new message to Firebase
+      const newMessageRef = messagesRef.push();
+      await newMessageRef.set(newMessage);
+
+      // Clear input text after successful send
+      dispatch(setInputText(''));
+
+      // Return the message ID for potential use
+      return { messageId: newMessageRef.key };
+      
+    } catch (error) {
+      console.error('Error sending message:', error);
+      throw error;
+    }
+  }
+);
 export const selectMessages = (state: { chat: any }) => state.chat.messages;

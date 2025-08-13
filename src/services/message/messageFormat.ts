@@ -61,7 +61,8 @@ export const formatMessage =
         _id: key,
         _rid: messageData._rid,
         text: messageData?.text || '',
-        createdAt: new Date(messageData.createdAt) ,
+        //createdAt: new Date(messageData.createdAt) ,
+        createdAt:new Date(messageData.createdAt) , 
         // user: {
         //   _id: messageData?.sender || '',
         //   name: messageData?.senderName || '',

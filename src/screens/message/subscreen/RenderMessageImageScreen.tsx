@@ -8,6 +8,7 @@ import { Icon, Text } from "react-native-paper";
 import { FBDB } from "../../../services/firebase/config";
 import { chatImageFilePath } from "../../../types/EnvironmentValue";
 import Video from "react-native-video";
+import { isEmpty } from "../../../types/validateCheck";
 
 // Constants
 const SECRET_KEY = '0123456789abcdef0123456789abcdef'; // Must be 16, 24, or 32 characters
@@ -76,11 +77,19 @@ const RenderMessageImageScreen = ({
     
   }, [isGifPlaying]);
   // Image source
-  const imageSource = useMemo(() => { 
+  const imageSource = useMemo(() => {
+  //   console.log('currentMessage=',currentMessage)
+  //   var items = {
+  //   uri: shouldShowDownload 
+  //     ? 'https://www.jeasuns.com/app/php/download.jpg' 
+  //     : isPlaying ? currentMessage.image : isEmpty( currentMessage.displayGifImage) ? currentMessage.image  :  currentMessage.displayGifImage  ,
+  //   priority: FastImage.priority.normal,
+  // };
+  // console.log('imageSource==',items) 
   return {
     uri: shouldShowDownload 
       ? 'https://www.jeasuns.com/app/php/download.jpg' 
-      : isPlaying ? currentMessage.image : currentMessage.displayGifImage  ,
+      : isPlaying ? currentMessage.image  : isEmpty( currentMessage.displayGifImage) ? currentMessage.image  :  currentMessage.displayGifImage  ,
     priority: FastImage.priority.normal,
   };
 }, [shouldShowDownload,  currentMessage.image,isPlaying]);

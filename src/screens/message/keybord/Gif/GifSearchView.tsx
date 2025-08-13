@@ -50,7 +50,6 @@ const GifSearchView = (prop: any) => {
   const [token, setToken] = useState<any>();
 
   const loadGifFiles = async (param: any) => {
-    debugger
     const adminDetails: any = await dispatch(
       fetchGifDetails({
         offset: param.offset,
