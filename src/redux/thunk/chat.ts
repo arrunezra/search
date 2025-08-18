@@ -294,7 +294,7 @@ export const sendMessage = createAsyncThunk(
       isdelete = false,
       sender,
       replyMessage,
-      createdAt =  '' ,
+      createdAt  ,
       chatroomId,
       video,
       displayGifImage
@@ -302,11 +302,10 @@ export const sendMessage = createAsyncThunk(
     { dispatch }
   ) => {
     try {
-
       const messagesRef = FBDB.ref(`chatrooms/${chatroomId}/chat`); 
       const newMessage = {
         text: text || "",
-        createdAt: new Date().getTime(),
+        createdAt ,
         _rid,
         image: image || "",
         isbackup: false,

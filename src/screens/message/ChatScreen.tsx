@@ -83,6 +83,7 @@ import { getStoreObject, setStoreObject } from '../../services/asyncstorge';
 import _, { size } from 'lodash';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import { formatMessage } from '../../services/message/messageFormat';
+import database from '@react-native-firebase/database';
 
 const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
   // Constants
@@ -182,9 +183,13 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
                     ),
                   ),
               );
-              //console.log('formattedMessages==',formattedMessages.reverse());
-              setChatMessage(formattedMessages.reverse());
-              //dispatch(setMessages(formattedMessages));
+               const sortedMessages = formattedMessages.sort((a:any, b:any) => 
+                  b.createdAt.getTime() - a.createdAt.getTime()
+                );
+
+              //let reverse = sortedMessages
+              //console.log('formattedMessages==',reverse);
+              setChatMessage(sortedMessages);
             } else {
               setChatMessage([]);
               //dispatch(setMessages([]));
@@ -310,7 +315,7 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
 
       const messageToSend: SendMessage = {
         text: newMessages[0].text,
-        createdAt: new Date().toISOString(),
+        createdAt: database.ServerValue.TIMESTAMP,
         _rid: replyMessage?._id.toString() ?? '',
         image: newMessages[0]?.image ?? '',
         isdelete: false,

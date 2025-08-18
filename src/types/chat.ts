@@ -31,7 +31,7 @@ export type SendMessage = {
     isdelete: boolean;
     sender: string;
     replyMessage: string;
-    createdAt: string | Date;
+    createdAt: any;
     chatroomId: string; 
     video:string;
     displayGifImage:string;

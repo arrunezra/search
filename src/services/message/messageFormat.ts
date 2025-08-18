@@ -57,18 +57,35 @@ export const formatMessage =
         name: isSenderLoginUser ? loginUserName : chatUserName,
         avatar: '',
     };
-    let date = new Date(messageData.createdAt);
+         
+    let createdAt;
+  if (messageData.createdAt) {
+    if (!messageData?.createdAt)
+      return new Date(); // Early return for missing date
+    else if (
+      typeof messageData.createdAt === 'string' ||
+      typeof messageData.createdAt === 'number'
+    ) {
+      const date = new Date(messageData.createdAt);
+      //console.log('string or Number', date.toLocaleString())
+      createdAt = isNaN(date.getTime()) ? new Date() : date; // Validate date
+    }
+    else if (
+      typeof messageData.createdAt === 'object' &&
+      '_seconds' in messageData.createdAt
+    ) {
+      // console.log('obnject', new Date(messageData.createdAt._seconds * 1000))
+
+      createdAt = new Date(messageData.createdAt._seconds * 1000);
+    } else createdAt = new Date();
+  }
       return {
         _id: key,
         _rid: messageData._rid,
         text: messageData?.text || '',
         //createdAt: new Date(messageData.createdAt) ,
-        createdAt:date, 
-        // user: {
-        //   _id: messageData?.sender || '',
-        //   name: messageData?.senderName || '',
-        // },
-         user: user,
+        createdAt:createdAt, 
+        user: user,
         isbackup: messageData?.isbackup ?? false,
 
         replyMessage: messageData?.replyMessage || '',
