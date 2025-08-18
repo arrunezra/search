@@ -153,8 +153,8 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
         const messagesRef = FBDB.ref(`chatrooms/${chatUser.chatroomId}/chat`);
         // Set up real-time listener
         const onValueChange = messagesRef
-          .orderByChild('createdAt')
-          .limitToLast(50)
+          //.orderByChild('createdAt')
+          .limitToLast(30)
           .on('value', async snapshot => {
             const messagesData = snapshot.val();
             // Early return if no messages found
@@ -182,8 +182,8 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
                     ),
                   ),
               );
-              console.log('formattedMessages==',formattedMessages);
-              setChatMessage(formattedMessages);
+              console.log('formattedMessages==',formattedMessages.reverse());
+              setChatMessage(formattedMessages.reverse());
               //dispatch(setMessages(formattedMessages));
             } else {
               setChatMessage([]);

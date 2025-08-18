@@ -57,12 +57,13 @@ export const formatMessage =
         name: isSenderLoginUser ? loginUserName : chatUserName,
         avatar: '',
     };
+    let date = new Date(messageData.createdAt);
       return {
         _id: key,
         _rid: messageData._rid,
         text: messageData?.text || '',
         //createdAt: new Date(messageData.createdAt) ,
-        createdAt:new Date(messageData.createdAt) , 
+        createdAt:date, 
         // user: {
         //   _id: messageData?.sender || '',
         //   name: messageData?.senderName || '',
