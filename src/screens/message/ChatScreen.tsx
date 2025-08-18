@@ -182,7 +182,7 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
                     ),
                   ),
               );
-              console.log('formattedMessages==',formattedMessages.reverse());
+              //console.log('formattedMessages==',formattedMessages.reverse());
               setChatMessage(formattedMessages.reverse());
               //dispatch(setMessages(formattedMessages));
             } else {
