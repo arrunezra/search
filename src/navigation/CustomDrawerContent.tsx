@@ -145,6 +145,7 @@ const CustomDrawerContent = (props: DrawerContentComponentProps) => {
             getpermission();
           }}
         />
+         
         <DrawerItem
           label="Theme"
           labelStyle={{ color: darkTheme.colors.onSurface }}

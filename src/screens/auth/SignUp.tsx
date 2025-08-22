@@ -38,7 +38,7 @@ const SignUp = (props: any) => {
   const [name, setName] = useState('');
   const [mobileNumber, setMobileNumber] = useState('');
   const [code, setCode] = useState('');
-  const [role, setRole] = React.useState('apple');
+  const [role, setRole] = React.useState('Friends');
   //const allUsers = useFindAllUsers().users;
   const items = [
     { role: '1', name: 'Admin' },
@@ -60,6 +60,7 @@ const SignUp = (props: any) => {
   }, [width, height]);
 
   const submit = async () => {
+    debugger;
     const randomNumbers = [];
     let count = 6,
       min = 1,
@@ -88,6 +89,8 @@ const SignUp = (props: any) => {
       navigation.navigate('Login');
       setStatus('off');
     } else {
+      try {
+        console.log('role',role);
       var randomNum = randomNumbers.join('');
       var token = {
         name: name.trim(),
@@ -104,6 +107,10 @@ const SignUp = (props: any) => {
         setStatus('off');
         navigation.navigate('Login');
       });
+       } catch (error) {
+        console.error('Error saving token:', error);
+        setStatus('off');
+       }
     }
   };
   const insets = useSafeAreaInsets();
@@ -164,7 +171,8 @@ const colorScheme = useColorScheme();
                 valueField="role"
                 value={role}
                 onChange={item => {
-                  setRole(item.value);
+                  console.log('item',item)
+                  setRole(item.role);
                 }}
               />
 

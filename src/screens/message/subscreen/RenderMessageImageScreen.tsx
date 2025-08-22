@@ -79,19 +79,14 @@ const RenderMessageImageScreen = ({
   // Image source
   const imageSource = useMemo(() => {
   //   console.log('currentMessage=',currentMessage)
-  //   var items = {
-  //   uri: shouldShowDownload 
-  //     ? 'https://www.jeasuns.com/app/php/download.jpg' 
-  //     : isPlaying ? currentMessage.image : isEmpty( currentMessage.displayGifImage) ? currentMessage.image  :  currentMessage.displayGifImage  ,
-  //   priority: FastImage.priority.normal,
-  // };
-  // console.log('imageSource==',items) 
-  return {
+    var items = {
     uri: shouldShowDownload 
       ? 'https://www.jeasuns.com/app/php/download.jpg' 
       : isPlaying ? currentMessage.image  : isEmpty( currentMessage.displayGifImage) ? currentMessage.image  :  currentMessage.displayGifImage  ,
     priority: FastImage.priority.normal,
   };
+  //console.log('imageSource==',items) 
+  return items;
 }, [shouldShowDownload,  currentMessage.image,isPlaying]);
 
   // Styles

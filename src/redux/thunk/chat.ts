@@ -321,7 +321,7 @@ export const sendMessage = createAsyncThunk(
       await newMessageRef.set(newMessage);
 
       // Clear input text after successful send
-      dispatch(setInputText(''));
+      //dispatch(setInputText(''));
 
       // Return the message ID for potential use
       return { messageId: newMessageRef.key };

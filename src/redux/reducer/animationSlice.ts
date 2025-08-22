@@ -2,7 +2,7 @@ import { createSlice } from '@reduxjs/toolkit'
 import type { PayloadAction } from '@reduxjs/toolkit'
 import { AnimationResponse } from '../../types/animationImageType'
 import axios from 'axios';
-import { fetchImages } from '../thunk/animationImage';
+import { fetchImages,fetchGifImages } from '../thunk/animationImage';
 
 
 type PostsState = {
@@ -37,6 +37,17 @@ export const animationImageSlice = createSlice({
                 state.items = action.payload;
             })
             .addCase(fetchImages.rejected, (state, action) => {
+                state.status = 'failed';
+                state.error = action.payload;
+            })
+            .addCase(fetchGifImages.pending, (state) => {
+                state.status = 'loading';
+            })
+            .addCase(fetchGifImages.fulfilled, (state, action) => {
+                state.status = 'succeeded';
+                state.items = action.payload;
+            })
+            .addCase(fetchGifImages.rejected, (state, action) => {
                 state.status = 'failed';
                 state.error = action.payload;
             })

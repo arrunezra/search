@@ -31,7 +31,7 @@ const Browser = () => {
     return (
         <WebView source={{ uri: 'https://www.google.co.in/' }}
             ref={webViewRef}
-            style={{ flex: 1 }}
+            style={{ flex: 1,backgroundColor:'black' }}
             onNavigationStateChange={onNavigationStateChange}
             useWebView2={true}
         />

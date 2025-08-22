@@ -13,3 +13,15 @@ export const fetchImages = createAsyncThunk<AnimationResponse, { page: number; p
         }
     }
 );
+
+export const fetchGifImages = createAsyncThunk<AnimationResponse, { page: number; pageSize: number }>(
+    'posts/fetchGifImages',
+    async ({ page, pageSize }, { rejectWithValue }) => {
+        try {
+            const response = await axios.get(`https://www.jeasuns.com/customgif?page=${page}&pageSize=${pageSize}`);
+            return response.data;
+        } catch (error: any) {
+            return rejectWithValue(error.response?.data || 'An error occurred');
+        }
+    }
+);

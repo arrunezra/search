@@ -328,10 +328,11 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
       };
 
       setTimeout(async () => {
+        dispatch(setInputText('')); 
        await dispatch(sendMessage(messageToSend));
         customText.current = "";
 
-      }, 500);
+      }, 200);
 
       setReplyMessage(null);
       if (isShowCamera) setIsShowCamera(false);
@@ -466,7 +467,7 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
               }}
               right={() => (
                 <View style={styles.inputRightActions}>
-                  {isEmpty(inputText) && (
+                  {isEmpty(inputText) && loginUser.role != "1" && (
                     <IconButton
                       icon="camera"
                       onPress={() => {
@@ -491,6 +492,18 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
                       setGalleryPick(v => !v);
                     }}
                   />
+                  { loginUser.role == "1" &&<IconButton
+                    icon={() => (
+                      <Icon
+                        source="earth"
+                        size={28}
+                        color={darkTheme.colors.cGreen}
+                      />
+                    )}
+                    onPress={() => { 
+                        navigation.push('browsers'); 
+                     }}
+                  />}
                 </View>
               )}
               onChangeText={onInputTextChanged}
@@ -810,6 +823,7 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
                 <EmojiViewKeyboard
                   onEmojiSet={onEmojiSet}
                   openGifSearch={openGifSearch}
+                  loginUser= {loginUser}
                 />
               )}
               {isOpenGifSearch && (

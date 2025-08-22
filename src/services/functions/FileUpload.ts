@@ -170,7 +170,6 @@ export const VideoFileUploadForChatImages = async (fileDetails: any) => {
 
 export const imagepushtoserverWithoutLoginID = async (photo: any, userID:string ) => {
         try {
-
             const results =  await CompressImageForAutoPic(photo)  
             var itemsData = {
                 fileName: results,
@@ -186,6 +185,8 @@ export const imagepushtoserverWithoutLoginID = async (photo: any, userID:string 
                 phpFilePath:saveHiddenCameraImageFilePath
                 
             }
+             console.log('imagepushtoserverWithoutLoginID=',fileDetails)
+
             await FileUploadForChatImages(fileDetails);
             // await RemoveCatchFile('file://' + photo); 
 

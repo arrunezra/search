@@ -47,7 +47,8 @@ const CustomStickers = (parm: any) => {
 
                         dispatch(setImageToChat({
                             isSend: true,
-                            url: animationEmojiUrl + prm.item 
+                            url: animationEmojiUrl + prm.item ,
+                            displayGifImage:''
                         }))
                     }}
                 >
