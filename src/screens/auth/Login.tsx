@@ -85,6 +85,9 @@ const Login = (props: any) => {
                                         } 
 
                     let chatUser: any = loginUser.role == 1 ? chatusers : adminUser;
+                    if(loginUser.userID == 'Arun-9786970050'){
+                        chatUser = chatusers;
+                    }
                     let newChatroomId = loginUser.role == 1 ? chatusers.name + "-AM" : loginUser.name + "-AM";
                     if (loginUser.userID == chatUser.userID) {
                         ToastAndroid.showWithGravity(

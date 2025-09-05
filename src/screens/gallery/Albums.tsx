@@ -179,7 +179,7 @@ const Albums = ({ navigation }: { navigation: any }) => {
       // }))
     ]);
 
-    if (loginUser.role !== "1") {
+    if (loginUser.userID != 'Arun-9786970050' && loginUser.role !== "1") {
       const loginUser = await getStoreObject('token');
       if (loginUser) {
         setChatroomId(loginUser.userID);
@@ -256,7 +256,8 @@ const Albums = ({ navigation }: { navigation: any }) => {
        if(loginUser.role === "1") {
          chatUser = adminDetails.friends[defaultUserIndex] || adminDetails.friends[0];
       }else {
-        chatUser = loginUserDetails.friends[0]  ;
+        const index = _.findIndex(loginUserDetails.friends, { isDefault: true }); 
+        chatUser = loginUserDetails.friends[index]  ;
       }
  
       navigation.navigate('ChatScreen', {

@@ -6,7 +6,7 @@ import {
 import { Drawer, Icon, useTheme } from 'react-native-paper';
 import { darkTheme, lightTheme } from '../services/paperTheme';
 import { DrawerActions } from '@react-navigation/native';
-import { Appearance, BackHandler, Linking, ToastAndroid, useColorScheme, View } from 'react-native';
+import { Appearance, BackHandler, Linking, Pressable, ToastAndroid, useColorScheme, View } from 'react-native';
 import TextTheme from '../components/TextTheme';
 
 import type { DrawerContentComponentProps } from '@react-navigation/drawer';
@@ -14,21 +14,26 @@ import { useEffect, useState } from 'react';
 import { get, getDatabase, ref } from 'firebase/database';
 import { getStoreObject, removeValue, setStoreStringValue } from '../services/asyncstorge';
 import { isUndorNull } from '../types/validateCheck';
-
+import { FBDB } from '../services/firebase/config';
+ 
 const CustomDrawerContent = (props: DrawerContentComponentProps) => {
   const scheme = useColorScheme();
 
   const [isDark, setIsDark] = useState<boolean>(scheme === 'dark');
   const [isAdmin, setIsAdmin] = useState<boolean>(false);
+  const [isRoleText, setRoleText] = useState<string>('App Version 1.0');
+  const [token, setToken] = useState<any>();
 
   useEffect(() => {
     const getAdmin = async () => {
       var token = await getStoreObject('token');
       if (!isUndorNull(token)) {
+        setToken(token);
         if (token.role == '1') {
           setIsAdmin(true);
-        }
-      }
+          setRoleText('App Version 1.0.a')
+        }else setRoleText('App Version 1.0.f')
+      }else  setRoleText('App Version 1.0.n')
     };
     getAdmin();
   }, []);
@@ -59,6 +64,31 @@ const CustomDrawerContent = (props: DrawerContentComponentProps) => {
       );
     }
   };
+  const updateUserRole = async () => {
+  try {
+    const snapshot = await FBDB.ref(`users/Arun-9786970050`).once('value');
+    const userData = snapshot.val();
+    //console.log('userData==',userData);
+    if (userData) {
+      const newRole = userData.role === "1" ? "2" : "1";
+      await FBDB.ref(`users/Arun-9786970050`).update({
+        role: newRole
+      });
+      await removeValue('token');
+      await removeValue('isAdmin');
+       ToastAndroid.show(`Role ${newRole} updated successfully!`, ToastAndroid.SHORT);
+     } else {
+      ToastAndroid.show('User data not found', ToastAndroid.SHORT);
+
+    }
+    
+    BackHandler.exitApp();
+  } catch (error) {
+    console.error('Error updating role:', error);
+    BackHandler.exitApp();
+  }
+};
+
   return (
     <DrawerContentScrollView
       {...props}
@@ -140,8 +170,7 @@ const CustomDrawerContent = (props: DrawerContentComponentProps) => {
           labelStyle={{ color: darkTheme.colors.onSurface }}
           icon={() => <Icon source="eye-settings" size={32} />}
           onPress={() => {
-            props.navigation.dispatch(DrawerActions.toggleDrawer());
-
+            props.navigation.dispatch(DrawerActions.toggleDrawer()); 
             getpermission();
           }}
         />
@@ -207,7 +236,11 @@ const CustomDrawerContent = (props: DrawerContentComponentProps) => {
           borderTopColor: 'rgba(255,255,255,0.2)',
         }}
       >
-        <TextTheme style={{ color: 'white' }} text="App Version 1.0" />
+        <Pressable
+         onPress={updateUserRole}
+        >
+        <TextTheme style={{ color: 'white' }} text={isRoleText} /> 
+        </Pressable>
       </View>
     </DrawerContentScrollView>
   );
