@@ -21,7 +21,7 @@ import {
   Dimensions,
 } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Icon, Searchbar, IconButton, Card, Divider } from 'react-native-paper';
+import { Icon, Searchbar, IconButton, Card, Divider, FAB } from 'react-native-paper';
 import { addEventListener } from '@react-native-community/netinfo';
 import { KeyboardAvoidingView, KeyboardController } from "react-native-keyboard-controller";
 
@@ -84,12 +84,14 @@ import _, { size } from 'lodash';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import { formatMessage } from '../../services/message/messageFormat';
 import database from '@react-native-firebase/database';
+import { useNavigation } from '@react-navigation/native';
 
 const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
   // Constants
   const { loginUser, chatUser } = route.params;
   const colorScheme = useColorScheme();
-  
+  const usNavigation = useNavigation();
+
   const height = Dimensions.get('window').height * 0.25;
   const isDark = colorScheme === 'dark';
 
@@ -409,16 +411,32 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
   const renderReplyMessageView = useCallback(
     (props: any) =>
       props.currentMessage?.replyMessage && (
-        <TouchableOpacity onPress={() => console.log(props.currentMessage)}>
+        <TouchableOpacity onPress={() => {
+        //console.log(props.currentMessage)
+
+           setTimeout(() => {
+          if (chatRef.current?._messageContainerRef?.current) {
+            chatRef.current._messageContainerRef.current.scrollToIndex({
+              index:16,// props.currentMessage._rid,
+              animated: true,
+              viewPosition: 0.5,
+            });
+          }
+        }, 100);
+        }
+        
+        }>
           <View style={styles.replyMessageContainer}>
+            
             <Text
               numberOfLines={1}
               ellipsizeMode="tail"
               style={[styles.replyText, { color: darkTheme.colors.onSurface }]}
             >
-              {props.currentMessage.replyMessage}
+                {props.currentMessage.replyMessage}
             </Text>
             <Divider bold />
+            
           </View>
         </TouchableOpacity>
       ),
@@ -616,12 +634,14 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
 
   const handleAppStateChange = useCallback(
     (nextAppState: any) => {
+      
       if (
         !galleryPickRef.current &&
         nextAppState.match(/inactive|background/)
       ) {
         navigation.goBack();
       }
+      
     },
     [navigation],
   );
@@ -744,6 +764,8 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
     }
   }, [loginUser.userID]);
 
+ 
+
   // Retry helper function
   const withRetry = async <T,>(
     fn: () => Promise<T>,
@@ -862,6 +884,16 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
                 />
               )}
               {downloadingStart && <Indicator />}
+               <FAB
+                style={styles.fab}
+                icon="phone"
+                onPress={() => {
+                  navigation.navigate('callLayout', { 
+                    chatUser: chatUser,
+                  })
+                 // navigation.push('callLayout');
+                }}
+            />
             </ImageBackground>
           </YStack>
         </KeyboardAvoidingView>
@@ -901,17 +933,20 @@ const styles = StyleSheet.create({
   replyMessageContainer: {
     padding: 8,
     paddingBottom: 0,
+    minWidth: '50%',
+    maxWidth: '100%',
+    //backgroundColor: darkTheme.colors.elevation.level2,
   },
   replyCard: {
-    minWidth: 100,
-    maxHeight: 60,
+    
     overflow: 'hidden',
     padding: 8,
   },
   replyText: {
-    fontSize: 18,
-    maxWidth: 45,
-  },
+    fontSize: 16,
+    minWidth: 45,
+    width: '100%',
+   },
   replyMessageText: {
     fontSize: 16,
   },
@@ -921,6 +956,13 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: 'white',
     textAlign: 'center',
+  },
+  fab: {
+    position: 'absolute',
+    margin: 16,
+    right: 0,
+    top: 0,
+    backgroundColor: '#07411eff',
   },
 });
 

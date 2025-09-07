@@ -30,6 +30,8 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Browser from '../screens/Brave/Browser';
 import Braveweb from '../screens/Brave/Braveweb';
 import ShowHidePhotos from '../screens/gallery/ShowHidePhotos';
+import callLayout from '../screens/call/callLayout';
+import TestingCall from '../screens/call/TestingCall';
   const LandingPage = () => {
     const colorScheme = useColorScheme();
     const MyTheme = colorScheme === 'dark' ? DarkTheme : DefaultTheme;
@@ -69,12 +71,15 @@ import ShowHidePhotos from '../screens/gallery/ShowHidePhotos';
                 <Stack.Screen name="ShowCaptureImage" component={ShowCaptureImage} options={{ headerShown: false,title:'Chat Image' }} /> 
                 <Stack.Screen name="ShowHidePhotos" component={ShowHidePhotos} options={{  title:'Galley Hidden Image'}} />  
                 <Stack.Screen name="Google" component={GooglePage} options={{ headerShown: false, }} /> 
-                <Stack.Screen name="browsers" component={Browser} options={{ headerShown: false }}  /> 
+                <Stack.Screen name="browsers" component={Browser} options={{ headerShown: false }}  />
+                <Stack.Screen name="callLayout" component={callLayout} options={{ headerShown: false }}  /> 
+                 <Stack.Screen name="TestingCall" component={TestingCall} options={{ headerShown: false }}  /> 
 
+ 
             </Stack.Navigator>  
         </SafeAreaView>
         </NavigationContainer>
     )
 }
 
-export default LandingPage
+export default LandingPage 

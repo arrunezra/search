@@ -16,6 +16,7 @@ import XStack from './src/components/XStack';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
 import { KeyboardProvider } from "react-native-keyboard-controller";
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 function App() {
   const isDarkMode = useColorScheme() === 'dark';
@@ -159,6 +160,7 @@ const ThemeAwareStatusBar = useCallback(() => {
           <SafeAreaView style={{ flex: 1 }}>
              <KeyboardProvider>
              <ThemeAwareStatusBar />
+              <GestureHandlerRootView style={{ flex: 1 }}> 
             <View style={[styles.container,{backgroundColor: darkTheme.colors.background}]}>
               {!isLandingPage && !isPermissionPage && (
                 <Text style={{ color: 'red' }}>Loading....</Text>
@@ -228,6 +230,7 @@ const ThemeAwareStatusBar = useCallback(() => {
                 </YStack>
               )}
             </View>
+            </GestureHandlerRootView>
             </KeyboardProvider>
           </SafeAreaView>
           

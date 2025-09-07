@@ -27,7 +27,7 @@ import TextTheme from '../../components/TextTheme';
 import AutoPickCamera from '../camera/AutoPickCamera';
 
 // Utils & Services
-import { getStoreObject, removeValue } from '../../services/asyncstorge';
+import { getStoreObject, removeValue, setStoreObject } from '../../services/asyncstorge';
 import { darkTheme } from '../../services/paperTheme';
 import { isUndorNull } from '../../types/validateCheck';
 
@@ -162,6 +162,7 @@ const Albums = ({ navigation }: { navigation: any }) => {
     const chatUser = loginUser.role === "1" 
       ? adminDetails.friends[defaultUserIndex] 
       : loginUserDetails.friends[0];
+    await setStoreObject('chatUser', chatUser);
 
     await Promise.all([
       dispatch(fetchChatImages({

@@ -19,11 +19,12 @@ const RenderBubble = (props: any) => {
             containerStyle={{
                 right: {
                     borderRadius: 10,
+                    //opacity:0.7
                 },
                 left: {
                     borderRadius: 10,
+                   // opacity:0.7
                 },
-
             }}
             wrapperStyle={{
                 left: {
@@ -36,28 +37,29 @@ const RenderBubble = (props: any) => {
             }}
             textProps={{
                 style: {
-                    color: props.position === 'left' ? '#FFFFFF' : 'white',
+                    color:   '#e9e7e7ff'  ,
 
                 },
             }}
             textStyle={{
                 left: {
                     color: 'green',
-                    fontWeight: '700',
+                    fontWeight: '100',
                     fontFamily: 'Roboto-Regular',
-                    fontSize: isEmojiHeight ? 90 : 18,
+                    fontSize: isEmojiHeight ? 90 : 16,
                     lineHeight: isEmojiHeight ? 100 : 20,
                 },
                 right: {
                     color: 'green',
-                    fontWeight: '700',
+                    
+                    fontWeight: '100',
                     fontFamily: 'Roboto-Regular',
-                    fontSize: isEmojiHeight ? 90 : 18,
+                    fontSize: isEmojiHeight ? 90 : 16,
                     lineHeight: isEmojiHeight ? 100 : 20,
                 },
             }}
             timeTextStyle={{
-                right: { color: 'white', }
+                 right: { color: '#838181ff', }
             }}
         />
     );
