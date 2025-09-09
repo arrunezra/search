@@ -24,7 +24,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Icon, Searchbar, IconButton, Card, Divider, FAB } from 'react-native-paper';
 import { addEventListener } from '@react-native-community/netinfo';
 import { KeyboardAvoidingView, KeyboardController } from "react-native-keyboard-controller";
-
+import { sign } from 'react-native-pure-jwt';
 // Components
 import RenderBubble from './RenderBubble';
 import EmojiViewKeyboard from './EmojiViewKeyboard';
@@ -888,9 +888,34 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
                 style={styles.fab}
                 icon="phone"
                 onPress={() => {
+                  const payload = {
+                  user_id: loginUser.userID, 
+                  exp: new Date().getTime() + 3600 * 1000
+                };
+
+                const secret = 'kxemgbdsjbwwrqsrzknamj73der8ye9x8h5ss8nbtmhw6bf2bk2qg622ptagtz3v';
+                  sign(
+                      payload, 
+                      secret, 
+                      {
+                        alg: 'HS256'
+                      }
+                    ).then(token => {
+                      let callConfig ={
+                    calleeID : chatUser.userID,
+                    calleeName : chatUser.name,
+                    callerID : loginUser.userID,
+                    callerName : loginUser.name,
+                    token:token
+                  }
                   navigation.navigate('callLayout', { 
-                    chatUser: chatUser,
+                    callConfig: callConfig,
                   })
+
+                    }).catch(err => {
+                      console.error('JWT Error:', err);
+                    });
+                  
                  // navigation.push('callLayout');
                 }}
             />
