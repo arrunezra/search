@@ -17,12 +17,13 @@ import { Button, Card, Text, TextInput } from 'react-native-paper';
 import YStack from '../../components/YStack';
 import { Dropdown } from 'react-native-element-dropdown';
 import {
-  SafeAreaView,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 import { darkTheme, lightTheme } from '../../services/paperTheme';
 import PTextBox from '../../components/PaperTextBox';
 import PaperBtn from '../../components/PaperBtn';
+import { getFriendDetails } from '../../services/message/functions';
+import { FBDB } from '../../services/firebase/config';
 
 const SignUp = (props: any) => {
   const { navigation } = props;
@@ -59,8 +60,7 @@ const SignUp = (props: any) => {
     return () => orientationEventListener.remove();
   }, [width, height]);
 
-  const submit = async () => {
-    debugger;
+  const submit = async () => { 
     const randomNumbers = [];
     let count = 6,
       min = 1,
@@ -90,23 +90,30 @@ const SignUp = (props: any) => {
       setStatus('off');
     } else {
       try {
-        console.log('role',role);
       var randomNum = randomNumbers.join('');
-      var token = {
+        var loginUser: any  = {};
+       const testFriendKey = FBDB.ref().push().key ??'';
+
+      var userData = {
         name: name.trim(),
         mobileNumber: mobileNumber.trim(),
         code: randomNum,
         isLogin: false,
         role: role,
-        active: '1',
+        active: 1,
         userID: userID,
+        friends:{ 
+            [testFriendKey]: {
+                    userID:  'Test', 
+                    isDefault:false
+                  }
+        }
       };
       setCode(randomNum);
-      const database = getDatabase();
-      set(ref(database, `users/${userID}`), token).finally(() => {
-        setStatus('off');
-        navigation.navigate('Login');
-      });
+      await FBDB.ref(`users/${userID}`).set(userData);
+      setStatus('off');
+      navigation.navigate('Login');
+      
        } catch (error) {
         console.error('Error saving token:', error);
         setStatus('off');

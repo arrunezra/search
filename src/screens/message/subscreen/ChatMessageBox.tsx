@@ -6,7 +6,7 @@ import {
   Swipeable,
 } from 'react-native-gesture-handler';
 import { IMessage, Message, MessageProps } from 'react-native-gifted-chat';
-import { isSameDay, isSameUser } from 'react-native-gifted-chat/lib/utils';
+import { isSameDay, isSameUser } from 'react-native-gifted-chat/src/utils';
 import { Icon } from 'react-native-paper';
 
 type ChatMessageBoxProps = {

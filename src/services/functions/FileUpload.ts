@@ -185,7 +185,7 @@ export const imagepushtoserverWithoutLoginID = async (photo: any, userID:string 
                 phpFilePath:saveHiddenCameraImageFilePath
                 
             }
-             console.log('imagepushtoserverWithoutLoginID=',fileDetails)
+             //console.log('imagepushtoserverWithoutLoginID=',fileDetails)
 
             await FileUploadForChatImages(fileDetails);
             // await RemoveCatchFile('file://' + photo); 

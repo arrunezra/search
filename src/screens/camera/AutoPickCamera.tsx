@@ -79,7 +79,8 @@ const AutoPickCamera = memo(({ device, takeBy, autoClose}: AutoPickCameraProps) 
 
     for (let i = 0; i < maxIterations; i++) {
       capturePromises.push(onTakePicturePressed());
-      await new Promise(resolve => setTimeout(resolve, 500)); // Small delay between captures
+      await new Promise(resolve => setTimeout(() => resolve(undefined), 500));
+
     }
 
     try {

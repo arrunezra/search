@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { 
   View, 
   Text, 
-  SafeAreaView, 
   ActivityIndicator, 
   Alert, 
   Pressable, 
@@ -22,6 +21,7 @@ import {
   StreamVideoClient,
   User
 } from '@stream-io/video-react-native-sdk';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 // Configuration - Replace with your actual values
 const API_KEY = 'my662u98h369';
@@ -283,7 +283,7 @@ function CallApp({ user, callState, setCallState, calleeID }: CallAppProps) {
 
   // Additional monitoring for call state changes with timeout fallback
   useEffect(() => {
-    let timeoutId: NodeJS.Timeout;
+    let timeoutId: ReturnType<typeof setTimeout>;
     
     // If we're not on home screen and there are no calls, navigate home
     if (currentScreen !== 'home' && !ringingCall && !activeCall) {

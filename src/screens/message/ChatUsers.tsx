@@ -1,6 +1,5 @@
 import { Alert, AppState, BackHandler, FlatList, Pressable, StyleSheet, View } from 'react-native'
 import React, { useCallback, useEffect, useState } from 'react'
-import { get, getDatabase, query, ref, update } from 'firebase/database';
 import TextTheme from '../../components/TextTheme';
 import { fetchMessagesTempShow } from '../../redux/thunk/chat';
 import { setMessages } from '../../redux/reducer/chatSlice';
@@ -8,10 +7,11 @@ import { useDispatch } from 'react-redux';
 import { AppDispatch } from '../../redux/store/store';
 import { Avatar, FAB } from 'react-native-paper';
 import YStack from '../../components/YStack';
+import { getFriendDetails } from '../../services/message/functions';
+import { FBDB } from '../../services/firebase/config';
  
 const ChatUsers = (props: any) => {
     const { navigation } = props;
-    const database = getDatabase();
     const [users, setUsers] = useState<any>([]); // means logindata
     const [adminDetails, setAdminDetails] = useState<any>([]);
     const [appState, setAppState] = useState(AppState.currentState);
@@ -35,14 +35,17 @@ const ChatUsers = (props: any) => {
         };
     }, []);
     const fetchMessagesData = useCallback(async () => {
-        try {
-            const snapshot = await get(query(ref(database, 'users/Arun-9786970050'))).catch(e => { return e; })
-            //console.log('error fetchMessages')
-            //console.log('fetchMessages ', snapshot.val())
-            var item = snapshot.val();
-            setUsers(item.friends);
-            setAdminDetails(item);
-            return snapshot.val()
+        try { 
+            let users = await getFriendDetails('Arun-9786970050');
+            var data = users.friends.filter((item: any) => {
+                if (item.userID !== 'Test') {
+                    return item;
+                }
+            });
+            users.friends = data;
+            setUsers(data);
+            setAdminDetails(users);
+            return users;
         } catch (error) {
             //console.log('error fetchMessages', error)
         }
@@ -51,21 +54,11 @@ const ChatUsers = (props: any) => {
     useEffect(() => {
         fetchMessagesData();
     }, [])
-    const getUserDetails = async (userID: any) => {
-        const database = getDatabase();
-
-        const adminSnapshot = await get(ref(database, 'users/' + userID)).catch(e => {
-            return e;
-        })
-        return adminSnapshot.val();
-    }
-    const handlePress = () => {
-        // Handle the FAB press action here, e.g. navigate to another screen  
-        //console.log('FAB pressed!');
+ 
+    const handlePress = () => { 
         navigation.navigate('SignUp');
     };
-    const renderUser = (props: any) => {
-        //console.log('props', props)
+    const renderUser = (props: any) => { 
         const { item } = props;
         let avatarSource;
 
@@ -89,7 +82,6 @@ const ChatUsers = (props: any) => {
                         },
                         {
                             text: 'OK', onPress: () => {
-                                const database = getDatabase();
                                 var updatedArray: any;
                                 updatedArray = users.map((obj: any) => {
                                     if (obj.userID === item.userID) {
@@ -100,12 +92,16 @@ const ChatUsers = (props: any) => {
                                         return obj;
                                     }
                                 });
-                                var arrayRefs = ref(database, 'users/Arun-9786970050')
-                                update(arrayRefs, { friends: [...updatedArray] })
-                                    .then(() =>{ console.log('update')
-                                        BackHandler.exitApp()
-                                    })
-                                    .catch(error => console.error('error', error));
+                              
+                                const userRef = FBDB.ref('users/Arun-9786970050');  
+                                userRef.update({ friends: [...updatedArray] })  
+                                .then(() => {
+                                    console.log('Update successful');
+                                    BackHandler.exitApp(); // [citation:3]
+                                })
+                                .catch((error) => {
+                                    console.error('Update failed: ', error);
+                                });
                             }
                         },
                     ]);

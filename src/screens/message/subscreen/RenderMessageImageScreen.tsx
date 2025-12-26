@@ -3,7 +3,7 @@ import { ActivityIndicator, StyleSheet, TouchableOpacity, View } from "react-nat
 import FastImage from "@d11/react-native-fast-image";
 import * as Progress from 'react-native-progress';
 import RNFS from 'react-native-fs';
-import AES from 'react-native-aes-crypto';
+//import AES from 'react-native-aes-crypto';
 import { Icon, Text } from "react-native-paper";
 import { FBDB } from "../../../services/firebase/config";
 import { chatImageFilePath } from "../../../types/EnvironmentValue";
@@ -130,7 +130,7 @@ const RenderMessageImageScreen = ({
       if (response.statusCode === 200) {
         setWriteLocalFileStart(true);
         const encryptedData = await RNFS.readFile(tempSavePath, 'base64');
-        const decrypted = await AES.decrypt(encryptedData, SECRET_KEY, IV, 'aes-256-cbc');
+        //const decrypted = await AES.decrypt(encryptedData, SECRET_KEY, IV, 'aes-256-cbc');
         await RNFS.unlink(tempSavePath);
 
         const localSavePath = `file://${RNFS.CachesDirectoryPath}/${folderName}/${fileName}`;
@@ -139,8 +139,9 @@ const RenderMessageImageScreen = ({
         if (!(await RNFS.exists(folderPath))) {
           await RNFS.mkdir(folderPath);
         }
+        await RNFS.writeFile(localSavePath, encryptedData, 'base64');
 
-        await RNFS.writeFile(localSavePath, decrypted, 'base64');
+        //await RNFS.writeFile(localSavePath, decrypted, 'base64');
         return localSavePath;
       }
     } catch (error) {
@@ -167,7 +168,7 @@ const RenderMessageImageScreen = ({
 
       if (!(await RNFS.exists(filePath))) {
         const url = `${chatImageFilePath}${sender}/${filename}`;
-        //await decryptAndDisplayImage(url, filename, userID);
+        await decryptAndDisplayImage(url, filename, userID);
       }
 
       // Update read status

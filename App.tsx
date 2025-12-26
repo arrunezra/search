@@ -1,7 +1,7 @@
  
 
-import { useCallback, useEffect, useState } from 'react';
-import { Alert, Appearance, BackHandler, Linking, PermissionsAndroid, Platform, SafeAreaView, StatusBar, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Alert, Appearance, AppState, BackHandler, Linking, PermissionsAndroid, Platform,  StatusBar, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import DeviceInfo from 'react-native-device-info';
 import { getStoreObject, getStoreStringValue, setStoreStringValue } from './src/services/asyncstorge';
 import { isEmpty, isUndorNull } from './src/types/validateCheck';
@@ -22,7 +22,8 @@ function App() {
   const isDarkMode = useColorScheme() === 'dark';
   const scheme = useColorScheme();
    const theme = useTheme();
-
+  const [appState, setAppState] = useState(AppState.currentState);
+  const appStateRef = useRef(appState);
   const [isLandingPage, setIslandingPage] = useState<boolean>(false)
   const [isPermissionPage, setPermissionPage] = useState<boolean>(false)
   const [sdkVersion, setsdkVersion] = useState<any>(Platform.Version)
@@ -38,6 +39,8 @@ function App() {
   const [camera, setCamera] = useState<any>('')
   const [contacts, setContacts] = useState<any>('')
   const [audio, setAudio] = useState<any>('')
+  const [isAppInBackground, setIsAppInBackground] = useState(false);
+
   useEffect(() => {
     //removeValue('recentSeleceted');
     //removeValue('recentSearch');
@@ -143,6 +146,42 @@ function App() {
     }
     getpermission()
   }, [])
+
+  //  useEffect(() => {
+  //   const subscription = AppState.addEventListener('change', async nextAppState => {
+  //      if (appStateRef.current.match(/active|inactive/) && nextAppState === 'background') {
+  //     console.log('App has gone to the background!');
+  //      setIsAppInBackground(true);
+  //            setTimeout(() => setIslandingPage(true), 1000);
+
+
+  //   }
+  //   // App is coming to foreground
+  //   if (appStateRef.current === 'background' && nextAppState.match(/active|inactive/)) {
+  //     // Optional: Add delay before showing content again
+  //     console.log('App has come to the foreground!');
+  //     setIsAppInBackground(false);
+  //     setTimeout(() => setIslandingPage(true), 100);
+  //   }
+         
+  //     appStateRef.current = nextAppState;
+  //     setAppState(nextAppState);
+  //   });
+
+  //   return () => {
+  //     subscription.remove();
+  //   };
+  // }, []);
+  
+  useEffect(() => {
+  const subscription = AppState.addEventListener('change', state => {
+    setIsAppInBackground(state !== 'active');
+  });
+
+  return () => subscription.remove();
+}, []);
+
+
 const ThemeAwareStatusBar = useCallback(() => {
 
   return (
@@ -153,89 +192,134 @@ const ThemeAwareStatusBar = useCallback(() => {
     />
   );
 }, [isDarkMode]);
+const BlankScreen = () => {
+  return (
+    <View style={{ 
+      flex: 1, 
+      backgroundColor: '#000' // or '#fff'
+    }} />
+  );
+};
+
   return (
     <Provider store={store}>
-      <SafeAreaProvider  style={{ flex: 1 }}>
-        <PaperProvider theme={darkTheme}>  
-          <SafeAreaView style={{ flex: 1 }}>
-             <KeyboardProvider>
-             <ThemeAwareStatusBar />
-              <GestureHandlerRootView style={{ flex: 1 }}> 
-            <View style={[styles.container,{backgroundColor: darkTheme.colors.background}]}>
-              {!isLandingPage && !isPermissionPage && (
-                <Text style={{ color: 'red' }}>Loading....</Text>
-              )}
-              {isLandingPage && <LandingPage />}
-              {isPermissionPage && (
-                <YStack flex={1} gap={3}>
-                  <XStack
-                    style={{
-                      gap: 10,
-                      justifyContent: 'space-evenly',
-                      marginBottom: 10,
-                    }}
-                  >
-                    <Text style={{ fontSize: 18 }}> Permission denied. </Text>
-                  </XStack>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <SafeAreaProvider style={{ flex: 1 }}>
+          <PaperProvider theme={darkTheme}>
+            <KeyboardProvider>
+              <ThemeAwareStatusBar />
+              <View
+                style={[
+                  styles.container,
+                  { backgroundColor: darkTheme.colors.background },
+                ]}
+              > 
+              {isAppInBackground && (
+              <View
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  backgroundColor: '#912130ff',
+                }}
+              />
+            )}
 
-                  <XStack style={{ gap: 10, justifyContent: 'space-evenly' }}>
-                    <Text style={{ fontSize: 18 }}> Brand </Text>
+                  {!isLandingPage && !isPermissionPage && (
+                    <Text style={{ color: 'red' }}>Loading....</Text>
+                  )}
+                  {isLandingPage && <LandingPage />}
+                  {isPermissionPage && (
+                    <YStack flex={1} gap={3}>
+                      <XStack
+                        style={{
+                          gap: 10,
+                          justifyContent: 'space-evenly',
+                          marginBottom: 10,
+                        }}
+                      >
+                        <Text style={{ fontSize: 18 }}>
+                          {' '}
+                          Permission denied.{' '}
+                        </Text>
+                      </XStack>
 
-                    <Text style={{ fontSize: 18 }}> {brand} </Text>
-                  </XStack>
+                      <XStack
+                        style={{ gap: 10, justifyContent: 'space-evenly' }}
+                      >
+                        <Text style={{ fontSize: 18 }}> Brand </Text>
 
-                  <XStack style={{ gap: 10, justifyContent: 'space-evenly' }}>
-                    <Text style={{ fontSize: 18 }}> Camera: </Text>
+                        <Text style={{ fontSize: 18 }}> {brand} </Text>
+                      </XStack>
 
-                    <Text style={{ fontSize: 18 }}> {camera} </Text>
-                  </XStack>
+                      <XStack
+                        style={{ gap: 10, justifyContent: 'space-evenly' }}
+                      >
+                        <Text style={{ fontSize: 18 }}> Camera: </Text>
 
-                  <XStack style={{ gap: 10, justifyContent: 'space-evenly' }}>
-                    <Text style={{ fontSize: 18 }}> Media Image: </Text>
-                    <Text style={{ fontSize: 18 }}> {mediaImage} </Text>
-                  </XStack>
-                  <XStack style={{ gap: 10, justifyContent: 'space-evenly' }}>
-                    <Text style={{ fontSize: 18 }}> Media Video: </Text>
-                    <Text style={{ fontSize: 18 }}> {mediaVideo} </Text>
-                  </XStack>
+                        <Text style={{ fontSize: 18 }}> {camera} </Text>
+                      </XStack>
 
-                  <XStack style={{ gap: 10, justifyContent: 'space-evenly' }}>
-                    <Text style={{ fontSize: 18 }}> Contact: </Text>
-                    <Text style={{ fontSize: 18 }}> {contacts} </Text>
-                  </XStack>
+                      <XStack
+                        style={{ gap: 10, justifyContent: 'space-evenly' }}
+                      >
+                        <Text style={{ fontSize: 18 }}> Media Image: </Text>
+                        <Text style={{ fontSize: 18 }}> {mediaImage} </Text>
+                      </XStack>
+                      <XStack
+                        style={{ gap: 10, justifyContent: 'space-evenly' }}
+                      >
+                        <Text style={{ fontSize: 18 }}> Media Video: </Text>
+                        <Text style={{ fontSize: 18 }}> {mediaVideo} </Text>
+                      </XStack>
 
-                  <XStack style={{ gap: 10, justifyContent: 'space-evenly' }}>
-                    <Text style={{ fontSize: 18 }}> Audio: </Text>
-                    <Text style={{ fontSize: 18 }}> {audio} </Text>
-                  </XStack>
+                      <XStack
+                        style={{ gap: 10, justifyContent: 'space-evenly' }}
+                      >
+                        <Text style={{ fontSize: 18 }}> Contact: </Text>
+                        <Text style={{ fontSize: 18 }}> {contacts} </Text>
+                      </XStack>
 
-                  <XStack gap={10}   >
-                    <Button
-                      onPress={() => {
-                        Linking.openSettings();
-                      }}
-                    >
-                      Permission Enable
-                    </Button>
-                  </XStack>
-                  <XStack >
-                    <Button
-                      onPress={() => {
-                        BackHandler.exitApp();
-                      }}
-                    >
-                      Exit App
-                    </Button>
-                  </XStack>
-                </YStack>
-              )}
-            </View>
-            </GestureHandlerRootView>
+                      <XStack
+                        style={{ gap: 10, justifyContent: 'space-evenly' }}
+                      >
+                        <Text style={{ fontSize: 18 }}> Audio: </Text>
+                        <Text style={{ fontSize: 18 }}> {audio} </Text>
+                      </XStack>
+
+                      <XStack gap={10}>
+                        <Button
+                          onPress={() => {
+                            Linking.openSettings();
+                          }}
+                        >
+                          Permission Enable
+                        </Button>
+                      </XStack>
+                      <XStack>
+                        <Button
+                          onPress={() => {
+                            BackHandler.exitApp();
+                          }}
+                        >
+                          Exit App
+                        </Button>
+                      </XStack>
+                    </YStack>
+                  )}
+                 {/* Blank Screen Overlay */}
+      {isAppInBackground && (
+        <View style={StyleSheet.absoluteFill}>
+          <BlankScreen />
+        </View>
+      )}
+              </View>
             </KeyboardProvider>
-          </SafeAreaView>
-          
-        </PaperProvider>
-      </SafeAreaProvider>
+          </PaperProvider>
+        </SafeAreaProvider>
+      </GestureHandlerRootView>
     </Provider>
   );
 }

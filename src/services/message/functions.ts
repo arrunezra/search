@@ -11,6 +11,7 @@ import { decryptAndDisplayImage } from "../encrypedImages";
 import { RemoveCatchFile } from "../functions/FileUpload";
 import { isEmpty } from "../../types/validateCheck";
 import axios from "axios";
+import { FBDB } from "../firebase/config";
 
 export const deleteMessage = (chatID: any, loginUser: any, chatUser: any) => {
     const database = getDatabase();
@@ -92,11 +93,11 @@ export const downloadChatEncryptedImage = async (param: any) => {
   const fileExists = await RNFS.exists('file://' + folderPath + '/' + filename);
   if (!fileExists) {
     const url = `${chatImageFilePath}${param.currentMessage.sender}/${filename}`;
-    const encrypt = await decryptAndDisplayImage(
-      url,
-      filename,
-      param.loginUser.userID,
-    ); 
+    // const encrypt = await decryptAndDisplayImage(
+    //   url,
+    //   filename,
+    //   param.loginUser.userID,
+    // ); 
   } else {
   }
   var database = getDatabase();
@@ -144,4 +145,22 @@ const folderExists = await RNFS.exists(`${CachesDirectoryPathArun}${param.loginU
               .catch(error => console.error('error', error));
  }
 
+ export const getFriendDetails = async (userID: any) => {
+     try {
+       var snapshots = await FBDB.ref(`users/${userID}`).once('value');
+          if(!snapshots.exists()){
+                 return null;
+              } 
+              let userDetails = snapshots.val();
+               userDetails.friends = Object.entries(userDetails?.friends).map(([friendId, friendData]) => ({
+                 id: friendId,  
+                 ...(friendData as any)  
+               }));  
+ 
+             return userDetails || null; 
+       
+     } catch (error: any) {
+       return null;
+     }
+   };
 

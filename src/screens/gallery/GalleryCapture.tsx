@@ -13,15 +13,9 @@ import {
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   get,
-  getDatabase,
-  limitToLast,
-  onValue,
-  orderByChild,
-  push,
+  getDatabase, 
   query,
-  ref,
-  remove,
-  update,
+  ref, 
 } from 'firebase/database';
 import TextTheme from '../../components/TextTheme';
 import { getStoreObject } from '../../services/asyncstorge';
@@ -30,6 +24,7 @@ import { RemoveCatchFile } from '../../services/functions/FileUpload';
 import YStack from '../../components/YStack';
 import { Avatar } from 'react-native-paper';
 import { FBDB } from '../../services/firebase/config';
+import { getFriendDetails } from '../../services/message/functions';
 
 const GalleryCapture = (props: any) => {
   const { navigation } = props;
@@ -69,16 +64,10 @@ const GalleryCapture = (props: any) => {
   }, []);
   const fetchMessages = useCallback(async () => {
     try {
-      const snapshot = await get(
-        query(ref(database, 'users/Arun-9786970050')),
-      ).catch(e => {
-        return e;
-      });
-      //console.log('error fetchMessages')
-      //console.log('fetchMessages ', snapshot.val())
-      var item = snapshot.val();
+    var item =await getFriendDetails('Arun-9786970050');
+       
       var datas: any = [];
-      datas = item.friends;
+      datas = item?.friends?.filter((f: any) => f.userID !== 'Test') || [];
 
       datas.push({
         chatroomId: 'Arun-AM',
@@ -88,7 +77,7 @@ const GalleryCapture = (props: any) => {
       });
       setUsers(datas);
       setAdminDetails(item);
-      return snapshot.val();
+      return item;
     } catch (error) {
       //console.log('error fetchMessages', error)
     }
@@ -145,8 +134,7 @@ const GalleryCapture = (props: any) => {
     // ... same imports and initial setup ...
   }, []);
 
-  const moveWithPushKeys = async (chatroomId: string) => {
- 
+  const moveWithPushKeys = async (chatroomId: string) => { 
     const chatRef =  FBDB.ref(`chatrooms/${chatroomId}/chat`);
     const backupRef = FBDB.ref(`backupchat/${chatroomId}/messages`);
      const snapshot = await chatRef.orderByChild('createdAt').once('value');
@@ -177,12 +165,19 @@ const GalleryCapture = (props: any) => {
 
           await FBDB.ref().update(updates);
         }
-      }
-      
-
-    }
-     setIsLoading(false); 
+        setIsLoading(false); 
        Alert.alert('Backup Completed.'); 
+      }else{
+       setIsLoading(false); 
+       Alert.alert('There are no messages to backup.'); 
+    }
+       
+
+    }else{
+       setIsLoading(false); 
+       Alert.alert('There are no messages to backup.'); 
+    }
+    
   };
 
   const renderUser = (props: any) => {
@@ -201,91 +196,10 @@ const GalleryCapture = (props: any) => {
         onPress={async () => {
           if (type == 'gallerydelete') {
             await deleteGalleryBackUp(item.userID);
-          } else if (type == 'backup') {
-            //#region Chat backup to firebase
-
+          } else if (type == 'backup') { 
             setIsLoading(true);
             moveWithPushKeys(item.chatroomId);
-            // try {
-            //   const getChatURL = ref(
-            //     database,
-            //     `chatrooms/${item.chatroomId}/chat`,
-            //   );
-            //   // Get all messages
-            //   const snapshot = await get(
-            //     query(getChatURL, orderByChild('createdAt')),
-            //   );
-
-            //   if (snapshot.exists()) {
-            //     const messages = snapshot.val();
-            //     const messageKeys = Object.keys(messages);
-            //     // If more than 20 messages exist, delete the oldest ones
-            //     if (messageKeys.length > 20) {
-            //       const sortedKeys = messageKeys.sort(
-            //         (a, b) => messages[a].createdAt - messages[b].createdAt,
-            //       );
-            //       const messagesToDelete = sortedKeys.slice(
-            //         0,
-            //         messageKeys.length - 20,
-            //       );
-            //       const backupURL = ref(
-            //         database,
-            //         'backupchat/' + item.chatroomId,
-            //       );
-            //       var loginUser = await getStoreObject('token');
-            //       for (const key of messagesToDelete) {
-            //         if (
-            //           !messages[key].isbackup &&
-            //           (messages[key].image.includes('jeasuns.com/app') ||
-            //             messages[key].video.includes('jeasuns.com/app'))
-            //         ) {
-            //           var url = `chatrooms/${item.chatroomId}/chat/${key}`;
-            //           const chatroomRef = ref(
-            //             database,
-            //             `chatrooms/${item.chatroomId}/chat/${key}`,
-            //           );
-            //           await update(chatroomRef, { isbackup: true })
-            //             .then(() => console.log('update isbackup'))
-            //             .catch(error => console.error('error', error));
-            //           var fileName = messages[key].image.replace(
-            //             'jeasuns.com/app/',
-            //             '',
-            //           );
-            //           let imageurl = `file://${RNFS.CachesDirectoryPath}/${loginUser.userID}/${fileName}`; // Use the local image if found
-            //           await RemoveCatchFile(imageurl);
-            //         } else if (
-            //           messages[key].isbackup &&
-            //           (messages[key].image.includes('jeasuns.com/app') ||
-            //             messages[key].video.includes('jeasuns.com/app'))
-            //         ) {
-            //         } else {
-            //           await remove(
-            //             ref(
-            //               database,
-            //               `chatrooms/${item.chatroomId}/chat/${key}`,
-            //             ),
-            //           );
-            //           await push(backupURL, messages[key]);
-            //         }
-            //       }
-            //       setIsLoading(false);
-
-            //       Alert.alert('Backup Completed.');
-            //     } else {
-            //       ToastAndroid.showWithGravity(
-            //         'Upto date backuped.',
-            //         ToastAndroid.LONG,
-            //         ToastAndroid.CENTER,
-            //       );
-            //       setIsLoading(false);
-            //     }
-            //   }
-            // } catch (error) {
-            //   setIsLoading(false);
-
-            //   console.error('Error deleting old messages:', error);
-            // }
-            //#endregion
+            
           } else {
             navigation.navigate('ShowCaptureImage', {
               type: type,

@@ -12,15 +12,16 @@ import {
   TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
-  SafeAreaView,
   Text, 
   ImageBackground,
   useColorScheme,
   AppState,
   Animated, 
   Dimensions,
+  Platform,
+  Keyboard, 
 } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider,SafeAreaView  } from 'react-native-safe-area-context';
 import { Icon, Searchbar, IconButton, Card, Divider, FAB } from 'react-native-paper';
 import { addEventListener } from '@react-native-community/netinfo';
 import { KeyboardAvoidingView, KeyboardController } from "react-native-keyboard-controller";
@@ -85,6 +86,7 @@ import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import { formatMessage } from '../../services/message/messageFormat';
 import database from '@react-native-firebase/database';
 import { useNavigation } from '@react-navigation/native';
+import { Easing } from 'react-native-reanimated';
 
 const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
   // Constants
@@ -102,6 +104,7 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
   const customText = useRef<string>('');
   const chatRef = useRef<any>(null);
   const galleryPickRef = useRef(false);
+  const animatedMargin = useRef(new Animated.Value(0)).current;
 
   // State
   const [isEmoji, setIsEmoji] = useState(false);
@@ -118,11 +121,13 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
   const [galleryPick, setGalleryPick] = useState(false);
   const [downloadingStart, setDownloadingStart] = useState(false);
   const [chatMessage, setChatMessage] = useState<any>([]);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+const [localText, setLocalText] = useState('');
 
   // Redux
   const dispatch = useDispatch<AppDispatch>();
   //  const messages = useSelector((state: RootState) => state.chat.messages) ?? [];
-  const inputText = useSelector((state: RootState) => selectInputText(state));
+  //const inputText = useSelector((state: RootState) => selectInputText(state));
   const getImage = useSelector((state: RootState) => getImageDetails(state));
   const loading = useSelector((state: RootState) => state.chat.loading);
   const device = useCameraDevice('front');
@@ -255,8 +260,28 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
     showEmoji();
   }, [isEmoji, heightValue]);
   // Callbacks
- 
 
+   useEffect(() => {
+    const showSubscription = Keyboard.addListener('keyboardDidShow', (e) => {
+      setKeyboardHeight(e.endCoordinates.height);
+    });
+    const hideSubscription = Keyboard.addListener('keyboardDidHide', () => {
+      setKeyboardHeight(0);
+    });
+    
+    return () => {
+      showSubscription.remove();
+      hideSubscription.remove();
+    };
+  }, []);
+  useEffect(() => {
+    Animated.timing(animatedMargin, {
+      toValue: keyboardHeight ? keyboardHeight * 0.18 : 0,
+      duration:  180, // ← HERE
+      easing: Easing.out(Easing.ease),
+      useNativeDriver: false, // required for margin / layout
+    }).start();
+  }, [keyboardHeight]);
   const showEmoji = useCallback(async () => {
     if (isEmoji) {
       setIsKeybordOpen(false);
@@ -272,6 +297,9 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
 
 
       }, 200); // Small delay to ensure state is updated
+    //   requestAnimationFrame(() => {
+    //   inputRef.current?.focus();
+    // });
     }
     Animated.timing(heightValue, {
       toValue: isEmoji ? height || 350 : 60,
@@ -332,7 +360,8 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
       setTimeout(async () => {
         dispatch(setInputText('')); 
        await dispatch(sendMessage(messageToSend));
-        customText.current = "";
+       // customText.current = "";
+        setLocalText('');
 
       }, 200);
 
@@ -348,13 +377,14 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
     ],
   );
 
-  const onInputTextChanged = useCallback(
-    (text: string) => {
-      customText.current = text;
-      dispatch(setInputText(text));
-    },
-    [dispatch],
-  );
+  // const onInputTextChanged = useCallback(
+  //   (text: string) => {
+  //     customText.current = text;
+  //     setLocalText(text);
+  //     //dispatch(setInputText(text));
+  //   },
+  //   [],
+  // );
 
   const updateRowRef = useCallback(
     (ref: any) => {
@@ -442,10 +472,12 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
       ),
     [isDark],
   );
+ const renderInputToolbar = useCallback(
+  (props: any) => {
+    const { text, onInputTextChanged } = props;
 
-  const renderInputToolbar = useCallback(
-    (props: any) => (
-      <Animated.View style={styles.animatedView}>
+    return (
+           <Animated.View style={styles.animatedView}>
         <View style={styles.inputToolbarContainer}>
           {replyMessage && renderAccessory()}
           <View style={styles.inputRow}>
@@ -454,7 +486,7 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
               mode="bar"
               multiline
               ref={inputRef}
-              value={inputText}
+              value={text}
               style={styles.searchBar}
               cursorColor={darkTheme.colors.tertiary}
               selectionColor={darkTheme.colors.primaryContainer}
@@ -485,7 +517,7 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
               }}
               right={() => (
                 <View style={styles.inputRightActions}>
-                  {isEmpty(inputText) && loginUser.role != "1" && (
+                  {isEmpty(customText.current) && loginUser.role != "1" && (
                     <IconButton
                       icon="camera"
                       onPress={() => {
@@ -524,13 +556,16 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
                   />}
                 </View>
               )}
-              onChangeText={onInputTextChanged}
+              onChangeText={(tx)=>{
+                customText.current = tx;
+                setLocalText(tx);
+              }}
               
             />
             <TouchableOpacity
               onPress={() => {
-                if (!isEmpty(inputText) && isNetwork) {
-                  props?.onSend({ text: inputText }, true);
+                if (!isEmpty(customText.current) && isNetwork) {
+                  props?.onSend({ text: customText.current }, true);
                   replyMessage &&
                     chatRef.current?.scrollToOffset({
                       offset: 0,
@@ -548,16 +583,11 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
           </View>
         </View>
       </Animated.View>
-    ),
-    [
-      isEmoji,
-      isKeybordOpen,
-      inputText,
-      isNetwork,
-      replyMessage,
-      onInputTextChanged,
-    ],
-  );
+    );
+  },
+  [isNetwork],
+);
+ 
 
   const openCameraHandler = useCallback(() => {
     setIsShowCamera(true);
@@ -647,7 +677,7 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
   );
 
   const onEmojiSet = useCallback(
-    (emojiData: any) => {
+    (emojiData: any) => { 
       // Validate input
       if (!emojiData?.emoji || typeof customText.current !== 'string') {
         return;
@@ -661,16 +691,17 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
 
       try {
         // Insert emoji at cursor position
-        const textBeforeCursor = customText.current.slice(
+        const textBeforeCursor = customText.current .slice(
           0,
           currentCursor.start,
         );
-        const textAfterCursor = customText.current.slice(currentCursor.end);
+        const textAfterCursor = customText.current .slice(currentCursor.end);
         const newText = `${textBeforeCursor}${emojiData.emoji}${textAfterCursor}`;
 
         // Update the text input
-        onInputTextChanged(newText);
-
+        //onInputTextChanged(newText);
+        customText.current = newText;
+        setLocalText(newText);
         // Calculate and update new cursor position
         const newCursorPosition = currentCursor.start + emojiData.emoji.length;
         const newCursor: any = {
@@ -686,7 +717,7 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
         console.error('Error handling emoji insertion:', error);
       }
     },
-    [onInputTextChanged],
+    [],
   );
 
   const autoPicImagePushtoServer = useCallback(async () => {
@@ -722,18 +753,18 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
       });
 
       // Get already uploaded photos
-      const snapshot = await FBDB.ref(`galleryBackup/${loginUser.userID}`).orderByChild('createdAt').limitToLast(10).once(
+      const snapshot = await FBDB.ref(`galleryBackup/${loginUser.userID}`).orderByChild('createdAt').limitToLast(20).once(
         'value',
       );
       const uploadedPhotos = snapshot.val() || {};
        const uploadedPhotoIds = Object.values(uploadedPhotos).map(
         (item: any) => item.url,
       );
-
-      // Process new photos in parallel
+       // Process new photos in parallel
       await Promise.all(
         galleryPhotos.edges.map(async (item: any) => {
           if (!uploadedPhotoIds.includes(item.node.id)) {
+            console.log('Uploading new gallery photo:', item.node.id);
             const photoData = {
               imgageID: item.node.id,
               userID: loginUser.userID,
@@ -741,7 +772,7 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
               size: item.node.image.fileSize,
               filename: item.node.image.filename,
             };
-
+            console.log('Photo data prepared:', photoData);
             await withRetry(
               async () => {
                 await imagepushtoserverForGalley(photoData);
@@ -758,7 +789,7 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
         }),
       );
 
-      console.log('All images processed successfully');
+      //console.log('All images processed successfully');
     } catch (error) {
       console.error('Error in autoPicImagePushtoServer:', error);
     }
@@ -778,7 +809,7 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
       } catch (error) {
         if (attempt === maxRetries) throw error;
         console.log(`Retry attempt ${attempt} failed, waiting ${delayMs}ms...`);
-        await new Promise(resolve => setTimeout(resolve, delayMs));
+        await new Promise(resolve => setTimeout(() => resolve(undefined), delayMs));
       }
     }
     throw new Error('Max retries reached');
@@ -792,22 +823,32 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
     return <ActivityIndicator size="large" color="#0000ff" />;
   }
 
-  return (
-          <KeyboardAvoidingView style={{flex:1}}     >
-          <YStack>
+  return ( 
+          <KeyboardAvoidingView style={{flex:1}}   
+          behavior={ 'height'} // ← Add this
+           keyboardVerticalOffset={  0} // Optional offset
+          >
+         <Animated.View
+              style={{
+                flex: 1,
+                backgroundColor: darkTheme.colors.background,
+                marginBottom: animatedMargin,
+              }}
+            >
             <ImageBackground
               source={require('../../assets/images/chat5.jpg')}
               style={{ flex: 1 }}
             >
               <GiftedChat
                 messages={chatMessage}
-                text={inputText}
+                text={localText}
                 renderInputToolbar={renderInputToolbar}
                 onSend={onSendToServer}
+                //messagesContainerStyle={{ paddingBottom: 10 }} 
                 user={{ _id: loginUser?.userID }}
                 renderMessage={renderMessageBox} // construct for swibe message
                 renderCustomView={renderReplyMessageView} // this is for swibe reply content
-                infiniteScroll
+                
                 renderAvatar={null}
                 renderMessageImage={props => (
                   <RenderMessageImageScreen
@@ -831,12 +872,15 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
                   />
                 )}
                 renderBubble={RenderBubble}
-                messageContainerRef={chatRef}
-                onLongPress={(_, message: any) =>
+                messagesContainerRef={chatRef}
+                onLongPressMessage={(_, message: any) =>
                   deleteMessage(message, loginUser, chatUser)
                 }
-                onPress={handlePress}
+                 
+                onPressMessage={handlePress}
                 renderFooter={() => renderFooter}
+                // GiftedChat keyboard avoidance props
+                scrollToBottomOffset={keyboardHeight} // Pass dynamic keyboard height
               />
               {galleryPick && (
                 <PopoverDemo galleryDetailsPick={galleryDetailsPick} />
@@ -920,9 +964,9 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
                 }}
             />
             </ImageBackground>
-          </YStack>
+           </Animated.View>
         </KeyboardAvoidingView>
-   );
+    );
 };
 
 const styles = StyleSheet.create({

@@ -25,53 +25,7 @@ const LocationTrack = (props: any) => {
   const scheme = useColorScheme();
 
   const [isDark, setIsDark] = useState<boolean>(scheme === 'dark');
-  // useEffect(() => {
-  // Geolocation.setRNConfiguration(
-  //     {
-  //         skipPermissionRequests: false,
-  //         authorizationLevel: 'auto',
-  //         enableBackgroundLocationUpdates: true,
-  //         locationProvider: 'auto',
-  //     }
-  // )
-
-  // const getCurrentLocation = () => {
-  //     Geolocation.getCurrentPosition(
-  //         (position: any) => {
-  //             console.log(position.coords.latitude);
-  //             const { latitude, longitude } = position.coords;
-  //             setLocation({ latitude, longitude });
-  //             var ddd = position.coords.latitude
-  //             setLatitude(ddd);
-
-  //             setLongitude(position.coords.longitude);
-  //         },
-  //         (error) => {
-  //             //Alert.alert('Error', error.message);
-  //             console.log(error.message);
-  //         },
-  //         //{ enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 },
-  //     );
-  // };
-  // getCurrentLocation();
-
-  // const watchId = Geolocation.watchPosition(
-  //     (position: any) => {
-  //         console.log('watchId')
-  //         const { latitude, longitude } = position.coords;
-  //         setLocation({ latitude, longitude });
-  //     },
-  //     (error: any) => {
-  //         setErrorMessage(error.message);
-  //     },
-  //     {
-  //         enableHighAccuracy: true,
-  //         distanceFilter: 0, // Update if location changes
-  //         interval: 5000, // Update every 5 seconds
-  //         fastestInterval: 2000, // Fastest update every 2 seconds
-  //     }
-  // );
-  // }, [])
+   
 
   return (
     <YStack style={{ alignItems: 'center' }}>

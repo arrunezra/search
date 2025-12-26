@@ -43,14 +43,14 @@ const RenderBubble = (props: any) => {
             }}
             textStyle={{
                 left: {
-                    color: 'green',
+                    color: '#e9e7e7ff',
                     fontWeight: '100',
                     fontFamily: 'Roboto-Regular',
                     fontSize: isEmojiHeight ? 90 : 16,
                     lineHeight: isEmojiHeight ? 100 : 20,
                 },
                 right: {
-                    color: 'green',
+                    color:'#e9e7e7ff',
                     
                     fontWeight: '100',
                     fontFamily: 'Roboto-Regular',

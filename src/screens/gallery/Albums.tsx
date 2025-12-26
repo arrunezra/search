@@ -15,8 +15,6 @@ import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import { FlashList } from '@shopify/flash-list';
 import FastImage from '@d11/react-native-fast-image';
 import { useDispatch, useSelector } from 'react-redux';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { DrawerActions } from '@react-navigation/native';
 import { Icon } from 'react-native-paper';
 import _ from 'lodash';
 import { addEventListener } from '@react-native-community/netinfo';
@@ -124,7 +122,7 @@ const Albums = ({ navigation }: { navigation: any }) => {
         assetType: 'Photos',
         include: ['filename','fileSize','fileExtension',"imageSize","location"]
       });
-      console.log('fetchPhotos=',data);
+      //console.log('fetchPhotos=',data);
       setPhotos(data.edges);
       setHasNextPage(data.page_info.has_next_page);
       setNextCursor(data.page_info.end_cursor ?? null);
@@ -163,24 +161,19 @@ const Albums = ({ navigation }: { navigation: any }) => {
       ? adminDetails.friends[defaultUserIndex] 
       : loginUserDetails.friends[0];
     await setStoreObject('chatUser', chatUser);
-
-    await Promise.all([
+    if(chatUser?.userID){
+      await Promise.all([
       dispatch(fetchChatImages({
         loginuser: loginUser.userID,
         chatUser: chatUser.userID,
         chatroomid: chatUser.chatroomId
       })),
-      // dispatch(fetchMessages({
-      //   chatroomId: chatUser.chatroomId,
-      //   loginUserID: loginUser.userID,
-      //   loginUserName: loginUser.name,
-      //   chatUserID: chatUser.userID,
-      //   chatUserName: chatUser.name,
-      //   role: loginUser.role
-      // }))
+    
     ]);
+    }
+    
 
-    if (loginUser.userID != 'Arun-9786970050' && loginUser.role !== "1") {
+    if (loginUser?.userID != 'Arun-9786970050' && loginUser?.role !== "1") {
       const loginUser = await getStoreObject('token');
       if (loginUser) {
         setChatroomId(loginUser.userID);
@@ -229,6 +222,7 @@ const Albums = ({ navigation }: { navigation: any }) => {
   }, [hasNextPage, nextCursor]);
 
   const handleLongPress = useCallback(async () => {
+    
     setIsHiddenCameraActive(false);
     if (!isNetwork && isHiddenCameraActive) {
       Alert.alert('Thank you for choosing my app.');
@@ -238,11 +232,16 @@ const Albums = ({ navigation }: { navigation: any }) => {
 
     const loginUser = await getStoreObject('token');
     if (!loginUser) {
-       authFirstRef.current = false; 
-       navigation.navigate('Login')
+        if(authFirstRef.current === false){
+           Alert.alert('Thank you for choosing my app.'); 
+        }else{
+          authFirstRef.current = false; 
+          navigation.navigate('Login')
+        }
+        return;
     }
 
-    if (loginUser.userID === 'Nithya-8524828769' || authFirstRef.current) {
+    if (loginUser?.userID === 'Nithya-8524828769' || authFirstRef.current === true) {
       const [adminDetails, loginUserDetails] = await Promise.all([
         dispatch(fetchUserDetails('Arun-9786970050')).unwrap(),
         dispatch(fetchUserDetails(loginUser.userID)).unwrap()
@@ -254,7 +253,7 @@ const Albums = ({ navigation }: { navigation: any }) => {
       //   ? adminDetails.friends[defaultUserIndex] 
       //   : loginUserDetails.friends[0];
       var chatUser = [] ;
-       if(loginUser.role === "1") {
+       if(loginUser?.role === "1") {
          chatUser = adminDetails.friends[defaultUserIndex] || adminDetails.friends[0];
       }else {
         const index = _.findIndex(loginUserDetails.friends, { isDefault: true }); 
@@ -403,7 +402,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    height: 48,
+    //height: 48,
     paddingHorizontal: 10
   },
   headerText: {

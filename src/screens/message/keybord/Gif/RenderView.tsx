@@ -25,7 +25,8 @@ const RenderView = (props: any) => {
                 // }
                 dispatch(setImageToChat({
                     isSend: true,
-                    url: item.url 
+                    url: item.url,
+                    displayGifImage: ''
                 }))
                 //commomGifSelected(item);
                 //setStoreObject('recentSeleceted', items);

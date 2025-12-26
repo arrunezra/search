@@ -3,9 +3,6 @@ import { getDatabase, ref, get, query, orderByChild, remove, push } from "fireba
 import { chatUserInfo, TokenInfoDtails } from '../../types/animationImageType';
 import axios from 'axios';
 import _ from 'lodash';
-import { getStoreObject, setStoreObject } from '../../services/asyncstorge';
-import { decryptAndDisplayImage } from '../../services/encrypedImages';
-import { chatImageFilePath } from '../../types/EnvironmentValue';
 import RNFS from 'react-native-fs'
 import { RemoveCatchFile } from '../../services/functions/FileUpload';
 import { FBDB } from '../../services/firebase/config';
@@ -17,19 +14,21 @@ export const fetchUserDetails = createAsyncThunk(
     'users/fetchUserDetails',
     async (userID: string, { rejectWithValue }) => {
         try {
-             var snapshots =  await (await FBDB.ref(`users/${userID}`).once('value')) ;           
-            return snapshots.val() || null; // Return user details 
-            // const database = getDatabase(); 
-            // const userRef = ref(database, `users/${userID}`);
-            //  const snapshot = await get(userRef);
-             // if (!snapshot.exists()) { 
-            //     throw new Error('User not found');
-            // } 
-            // return snapshot.val(); // Return user details
+             var snapshots =  await (await FBDB.ref(`users/${userID}`).once('value')) ;  
+             if(!snapshots.exists()){
+                return null;
+             } 
+             let userDetails = snapshots.val();
+              userDetails.friends = Object.entries(userDetails?.friends).map(([friendId, friendData]) => ({
+                id: friendId,  
+                ...(friendData as any)  
+              }));  
+
+            return userDetails || null; // Return user details 
+          
         } catch (error: any) {
             return null;
-           //return rejectWithValue(error.message || 'Failed to fetch user details');
-        }
+         }
     }
 );
 

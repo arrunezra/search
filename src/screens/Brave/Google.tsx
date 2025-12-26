@@ -6,7 +6,6 @@ import {
   BackHandler,
   TouchableOpacity,
   Pressable,
-  SafeAreaView,
   Platform,
   StatusBar,
   useColorScheme,
@@ -23,6 +22,7 @@ const GooglePage = (props: any) => {
   const [canGoBack, setCanGoBack] = React.useState(false);
   const colorScheme = useColorScheme();
   const [isDark, setIsDark] = useState<boolean>(colorScheme === 'dark');
+  
   const handleBackPress = () => {
     if (canGoBack) {
       if (webViewRef.current) {

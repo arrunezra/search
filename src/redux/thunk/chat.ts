@@ -6,9 +6,7 @@ import { isEmpty } from '../../types/validateCheck';
 import { getStoreObject } from '../../services/asyncstorge';
 import RNFS from 'react-native-fs'
 import { chatImageFilePath } from '../../types/EnvironmentValue';
-import { decryptAndDisplayImage } from '../../services/encrypedImages';
 import { FBDB } from '../../services/firebase/config';
-import database from '@react-native-firebase/database';
 
      
 const formatMessage = async (key: string, data: any, loginUserID: string, chatUserID: string, loginUserName: string, chatUserName: string,chatroomId:string) => {

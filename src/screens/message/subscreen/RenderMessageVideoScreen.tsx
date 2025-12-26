@@ -7,7 +7,6 @@ import {
   chatImageFilePath,
 } from '../../../types/EnvironmentValue';
 import {getDatabase, ref, update} from 'firebase/database';
-import AES from 'react-native-aes-crypto';
 import {useState} from 'react';
 import { Icon } from 'react-native-paper';
 const RenderMessageVideoScreen = (props: any) => {

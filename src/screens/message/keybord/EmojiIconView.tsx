@@ -27,13 +27,7 @@ const EmojiIconView = ({ onEmojiSet }: any) => {
                 return String.fromCodePoint(code);
             }
     };
-     const getEmojiFromCodes = (code: any) => {
-            if (Array.isArray(code.emoji)) {
-                return String.fromCodePoint(...code.emoji); // Handle combined code points  
-            } else { 
-                return String.fromCodePoint(code.emoji);
-            }
-    };
+   
     const scrollToSection = (sectionIndex: any) => {
         // Using scrollToLocation to scroll to the first item in the specified section  
         sectionListRef.current.scrollToLocation({
