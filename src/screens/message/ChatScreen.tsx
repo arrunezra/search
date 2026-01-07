@@ -122,7 +122,7 @@ const ChatScreen = ({ navigation, route }: { navigation: any; route: any }) => {
   const [downloadingStart, setDownloadingStart] = useState(false);
   const [chatMessage, setChatMessage] = useState<any>([]);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
-const [localText, setLocalText] = useState('');
+  const [localText, setLocalText] = useState('');
 
   // Redux
   const dispatch = useDispatch<AppDispatch>();
@@ -277,7 +277,7 @@ const [localText, setLocalText] = useState('');
   useEffect(() => {
     Animated.timing(animatedMargin, {
       toValue: keyboardHeight ? keyboardHeight * 0.18 : 0,
-      duration:  180, // ← HERE
+      duration:  50, // ← HERE
       easing: Easing.out(Easing.ease),
       useNativeDriver: false, // required for margin / layout
     }).start();
@@ -358,12 +358,12 @@ const [localText, setLocalText] = useState('');
       };
 
       setTimeout(async () => {
-        dispatch(setInputText('')); 
+       // dispatch(setInputText('')); 
        await dispatch(sendMessage(messageToSend));
-       // customText.current = "";
+        customText.current = "";
         setLocalText('');
 
-      }, 200);
+      }, 10);
 
       setReplyMessage(null);
       if (isShowCamera) setIsShowCamera(false);
@@ -375,16 +375,7 @@ const [localText, setLocalText] = useState('');
       isShowCamera,
       dispatch,
     ],
-  );
-
-  // const onInputTextChanged = useCallback(
-  //   (text: string) => {
-  //     customText.current = text;
-  //     setLocalText(text);
-  //     //dispatch(setInputText(text));
-  //   },
-  //   [],
-  // );
+  ); 
 
   const updateRowRef = useCallback(
     (ref: any) => {
@@ -490,17 +481,20 @@ const [localText, setLocalText] = useState('');
               style={styles.searchBar}
               cursorColor={darkTheme.colors.tertiary}
               selectionColor={darkTheme.colors.primaryContainer}
-              showSoftInputOnFocus={isKeybordOpen}
+              //showSoftInputOnFocus={isKeybordOpen}
               onSelectionChange={e =>
                 (positionRefTemp.current = e.nativeEvent.selection)
               }
               onFocus={async () => {
-                // console.log("Searchbar focused!")
-                if (!isEmoji) setIsKeybordOpen(true);
+                if (!isEmoji) {
+                  KeyboardController.isVisible();
+                  setIsKeybordOpen(true);
+                }
                 else {
-                 // Keyboard.dismiss();
-                  await KeyboardController.dismiss({ keepFocus: true }); 
-
+                  console.log('inputRef.current',inputRef.current)
+                   Keyboard.dismiss( ); 
+                  
+                  // setIsKeybordOpen(false);
                 }
               }}
               icon={() => (
@@ -585,7 +579,7 @@ const [localText, setLocalText] = useState('');
       </Animated.View>
     );
   },
-  [isNetwork],
+  [isNetwork,isEmoji],
 );
  
 

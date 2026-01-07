@@ -1,1 +1,1 @@
- export { get, ref,update } from 'firebase/database';
+ //export { get, ref,update } from 'firebase/database';

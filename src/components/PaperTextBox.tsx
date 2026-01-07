@@ -25,6 +25,8 @@ const PTextBox: React.FC<PTextBoxProps> = ({
         keyboardType={keyboardType}
         cursorColor={darkTheme.colors.tertiary}
         selectionColor={darkTheme.colors.primaryContainer}
+        placeholder={placeholder}
+        value={value}
         style={[
             {
                 fontSize,

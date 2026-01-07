@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-import { getDatabase, ref, get, query, orderByChild, remove, push } from "firebase/database";
+//import { getDatabase, ref, get, query, orderByChild, remove, push } from "firebase/database";
 import { chatUserInfo, TokenInfoDtails } from '../../types/animationImageType';
 import axios from 'axios';
 import _ from 'lodash';
@@ -32,67 +32,67 @@ export const fetchUserDetails = createAsyncThunk(
     }
 );
 
-export const fetchChatImages = createAsyncThunk(
-    'users/fetchChatImages',
-    async (login: any, { rejectWithValue }) => {
-        try { 
-                const database = getDatabase();
-               const getChatURL = ref(
-                database,
-                `chatrooms/${login.chatroomid}/chat`,
-              );
+// export const fetchChatImages = createAsyncThunk(
+//     'users/fetchChatImages',
+//     async (login: any, { rejectWithValue }) => {
+//         try { 
+//                 const database = getDatabase();
+//                const getChatURL = ref(
+//                 database,
+//                 `chatrooms/${login.chatroomid}/chat`,
+//               );
 
-              // Get all messages
-              const snapshot = await get(
-                query(getChatURL, orderByChild('createdAt')),
-              );
+//               // Get all messages
+//               const snapshot = await get(
+//                 query(getChatURL, orderByChild('createdAt')),
+//               );
 
-              if (snapshot.exists()) {
-                const messages = snapshot.val();
-                const messageKeys = Object.keys(messages);
-                // If more than 20 messages exist, delete the oldest ones
-                if (messageKeys.length > 20) {
-                  const sortedKeys = messageKeys.sort(
-                    (a, b) => messages[a].createdAt - messages[b].createdAt,
-                  );
-                  const messagesToDelete = sortedKeys.slice(
-                    0,
-                    messageKeys.length - 20,
-                  );
+//               if (snapshot.exists()) {
+//                 const messages = snapshot.val();
+//                 const messageKeys = Object.keys(messages);
+//                 // If more than 20 messages exist, delete the oldest ones
+//                 if (messageKeys.length > 20) {
+//                   const sortedKeys = messageKeys.sort(
+//                     (a, b) => messages[a].createdAt - messages[b].createdAt,
+//                   );
+//                   const messagesToDelete = sortedKeys.slice(
+//                     0,
+//                     messageKeys.length - 20,
+//                   );
 
-                  const promises = messagesToDelete?.map(async (key: any) => {
-                    if ( messages[key].isbackup) {
-                      await remove(
-                        ref(
-                          database,
-                          `chatrooms/${login.chatroomid}/chat/${key}`,
-                        ),
-                      );
-                      const backupURL = ref(
-                        database,
-                        'backupchat/' + login.chatroomid,
-                      );
+//                   const promises = messagesToDelete?.map(async (key: any) => {
+//                     if ( messages[key].isbackup) {
+//                       await remove(
+//                         ref(
+//                           database,
+//                           `chatrooms/${login.chatroomid}/chat/${key}`,
+//                         ),
+//                       );
+//                       const backupURL = ref(
+//                         database,
+//                         'backupchat/' + login.chatroomid,
+//                       );
 
-                      await push(backupURL, messages[key]);
-                      var fileName = messages[key].image.replace(
-                        'jeasuns.com/app/',
-                        '',
-                      );
-                      let imageurl = `file://${RNFS.CachesDirectoryPath}/${login.loginuser}/${fileName}`; // Use the local image if found
-                      await RemoveCatchFile(imageurl);                                                          
-                      return messages[key];
-                    }
-                  });
-                }
-              }
+//                       await push(backupURL, messages[key]);
+//                       var fileName = messages[key].image.replace(
+//                         'jeasuns.com/app/',
+//                         '',
+//                       );
+//                       let imageurl = `file://${RNFS.CachesDirectoryPath}/${login.loginuser}/${fileName}`; // Use the local image if found
+//                       await RemoveCatchFile(imageurl);                                                          
+//                       return messages[key];
+//                     }
+//                   });
+//                 }
+//               }
 
             
-            return null
-        } catch (error: any) {
-            return rejectWithValue(error.message || 'Failed to fetch chat image details');
-        }
-    }
-);
+//             return null
+//         } catch (error: any) {
+//             return rejectWithValue(error.message || 'Failed to fetch chat image details');
+//         }
+//     }
+// );
 
 
 
@@ -131,18 +131,18 @@ const userSlice = createSlice({
                 state.loading = false;
                 //state?.error = action.error.message || "dfs";
             })
-            .addCase(fetchChatImages.pending, (state) => {
-                state.loading = true;
-                //state.error = "";
-            })
-            .addCase(fetchChatImages.fulfilled, (state, action) => {
-                state.loading = false;
-                state.chatImgaeFiles = action.payload;
-            })
-            .addCase(fetchChatImages.rejected, (state, action) => {
-                state.loading = false;
-                //state?.error = action.error.message || "dfs";
-            });
+            // .addCase(fetchChatImages.pending, (state) => {
+            //     state.loading = true;
+            //     //state.error = "";
+            // })
+            // .addCase(fetchChatImages.fulfilled, (state, action) => {
+            //     state.loading = false;
+            //     state.chatImgaeFiles = action.payload;
+            // })
+            // .addCase(fetchChatImages.rejected, (state, action) => {
+            //     state.loading = false;
+            //     //state?.error = action.error.message || "dfs";
+            // });
     }
 });
 

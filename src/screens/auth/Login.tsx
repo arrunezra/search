@@ -56,8 +56,7 @@ const Login = (props: any) => {
     }
   };
   const LoginSubmit = async () => {
-    let userID = name.trim() + '-' + mobileNumber.trim();
-debugger
+    let userID = name.trim() + '-' + mobileNumber.trim(); 
     //const loginUser  = await dispatch(fetchUserDetails(userID)).unwrap();
     var loginUser: any = await getUserDetails(userID);
     let loginfriends: any = [];

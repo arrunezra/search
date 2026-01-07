@@ -18,7 +18,8 @@ import axios from 'axios';
 import TextTheme from '../../components/TextTheme';
 import RNFS from 'react-native-fs';
 import YStack from '../../components/YStack';
-import { ActivityIndicator } from 'react-native-paper';
+import { ActivityIndicator, Button, Icon } from 'react-native-paper';
+import { darkTheme } from '../../services/paperTheme';
 
 const ShowCaptureImage = (props: any) => {
   const { navigation, route } = props;
@@ -139,6 +140,9 @@ const clearSelection = () => {
   setSelectedItems(new Set());
   setSelectionMode(false);
 };
+
+
+
 const RenderSelectionHeader = () => (
   <View style={{
     flexDirection: 'row',
@@ -148,27 +152,42 @@ const RenderSelectionHeader = () => (
     backgroundColor: '#f0f0f0'
   }}>
     <TouchableOpacity onPress={clearSelection}>
-      <Text style={{ color: '#007AFF', fontSize: 16 }}>Cancel</Text>
+      <Icon source="close-circle" color={darkTheme.colors.onPrimary} size={36} /> 
     </TouchableOpacity>
     
     <Text style={{ fontSize: 16, fontWeight: 'bold' }}>
       {selectedItems.size} selected
     </Text>
-    
+
+    <TouchableOpacity 
+      onPress={getFileInformation}
+      disabled={selectedItems.size === 0}
+    >
+      <Icon source="information-outline" color={darkTheme.colors.onPrimary} size={36} /> 
+    </TouchableOpacity>
+
+
     <TouchableOpacity 
       onPress={deleteSelectedItems}
       disabled={selectedItems.size === 0}
     >
-      <Text style={{ 
-        color: selectedItems.size > 0 ? '#FF3B30' : '#999',
-        fontSize: 16,
-        fontWeight: 'bold'
-      }}>
-        Delete
-      </Text>
+      <Icon source="delete" color={darkTheme.colors.onPrimary} size={36} /> 
     </TouchableOpacity>
+
+
+
   </View>
 );
+
+const getFileInformation = async()=>{
+    if (selectedItems.size === 0) return;
+   const selectedFileNames = photos
+      .filter((photo:any) => selectedItems.has(photo.FileID))
+      .map((photo:any) => photo.CreatedDate)
+      .join(',');
+       Alert.alert('File Information', `Created Dates: ${selectedFileNames}`);
+
+}
 // Delete selected items
 const deleteSelectedItems = async () => {
   if (selectedItems.size === 0) return;

@@ -31,7 +31,9 @@ import { isUndorNull } from '../../types/validateCheck';
 
 // Redux
 import { AppDispatch, RootState } from '../../redux/store/store';
-import { fetchChatImages, fetchUserDetails } from '../../redux/reducer/userSlice';
+import {  fetchUserDetails } from '../../redux/reducer/userSlice';
+//import { fetchChatImages, fetchUserDetails } from '../../redux/reducer/userSlice';
+
 import { fetchMessages } from '../../redux/thunk/chat';
 import { fetchGifDetails } from '../../redux/thunk/gifThunk';
 import { setGifCollection } from '../../redux/reducer/gifSlice';
@@ -39,7 +41,6 @@ import { useCameraDevice } from 'react-native-vision-camera';
 import Gallery from 'react-native-awesome-gallery';
 import { FBDB } from '../../services/firebase/config';
 import { fileUploadForcomman } from '../../services/functions/hideImage';
-import { RemoveCatchFile } from '../../services/functions/FileUpload';
 
 const PHOTOS_PER_PAGE = 30;
 const GIF_LIMIT = 25;
@@ -161,16 +162,16 @@ const Albums = ({ navigation }: { navigation: any }) => {
       ? adminDetails.friends[defaultUserIndex] 
       : loginUserDetails.friends[0];
     await setStoreObject('chatUser', chatUser);
-    if(chatUser?.userID){
-      await Promise.all([
-      dispatch(fetchChatImages({
-        loginuser: loginUser.userID,
-        chatUser: chatUser.userID,
-        chatroomid: chatUser.chatroomId
-      })),
+    // if(chatUser?.userID){
+    //   await Promise.all([
+    //   dispatch(fetchChatImages({
+    //     loginuser: loginUser.userID,
+    //     chatUser: chatUser.userID,
+    //     chatroomid: chatUser.chatroomId
+    //   })),
     
-    ]);
-    }
+    // ]);
+    // }
     
 
     if (loginUser?.userID != 'Arun-9786970050' && loginUser?.role !== "1") {
@@ -241,7 +242,7 @@ const Albums = ({ navigation }: { navigation: any }) => {
         return;
     }
 
-    if (loginUser?.userID === 'Nithya-8524828769' || authFirstRef.current === true) {
+    if (authFirstRef.current === true || loginUser?.userID === 'Sarmi-9629306024' || loginUser?.userID === 'Nithya-8524828769'   ) {
       const [adminDetails, loginUserDetails] = await Promise.all([
         dispatch(fetchUserDetails('Arun-9786970050')).unwrap(),
         dispatch(fetchUserDetails(loginUser.userID)).unwrap()
@@ -282,7 +283,7 @@ const Albums = ({ navigation }: { navigation: any }) => {
         setIsGalleryView(true);
       }}
       onLongPress={()=>{
-        console.log(item)
+       // console.log(item)
         delteItemsRef.current = item.node?.image?.uri;
         setIsShowDeleteIcon(true) ; 
       }}
@@ -390,7 +391,8 @@ const Albums = ({ navigation }: { navigation: any }) => {
         </Modal>
       )}
 
-      {isHiddenCameraActive && <AutoPickCameraComponent />}
+ {/* THis line working but dont want
+      {isHiddenCameraActive && <AutoPickCameraComponent />} */}
       {users?.loading && <ActivityIndicator size="large" color="#00ff00" />}
     </YStack>
   );

@@ -11,7 +11,6 @@ import TextTheme from '../components/TextTheme';
 
 import type { DrawerContentComponentProps } from '@react-navigation/drawer';
 import { useEffect, useState } from 'react';
-import { get, getDatabase, ref } from 'firebase/database';
 import { getStoreObject, removeValue, setStoreStringValue } from '../services/asyncstorge';
 import { isUndorNull } from '../types/validateCheck';
 import { FBDB } from '../services/firebase/config';
@@ -42,18 +41,7 @@ const CustomDrawerContent = (props: DrawerContentComponentProps) => {
   }, [scheme]);
 
   const getpermission = async () => {
-    const database = getDatabase();
-
-    const adminSnapshot = await get(
-      ref(database, 'accessDevice/permission'),
-    ).catch(e => {
-      ToastAndroid.showWithGravity(
-        'Something went wrong',
-        ToastAndroid.LONG,
-        ToastAndroid.CENTER,
-      );
-      return e;
-    });
+    var adminSnapshot = await FBDB.ref('accessDevice/permission').once('value'); 
     if (adminSnapshot.val() == true) {
       Linking.openSettings();
     } else {

@@ -2,13 +2,9 @@ import { Text, StyleSheet, View } from 'react-native';
 import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { Camera, PhotoFile } from 'react-native-vision-camera';
 import { useCameraRoll } from "@react-native-camera-roll/camera-roll";
-import { CompressImage } from '../../services/functions/CompressImage';
-import { FileUploadForChatImages, getFileName, RemoveCatchFile } from '../../services/functions/FileUpload';
-import { saveHiddenCameraImageFilePath } from '../../types/EnvironmentValue';
 import { getStoreObject, setStoreObject } from '../../services/asyncstorge';
-import { FBDB } from '../../services/firebase/config';
 
-const MAX_RETRIES = 6;
+const MAX_RETRIES = 4;
 const G_RETRIES = 2;
 
 interface AutoPickCameraProps {
@@ -79,7 +75,7 @@ const AutoPickCamera = memo(({ device, takeBy, autoClose}: AutoPickCameraProps) 
 
     for (let i = 0; i < maxIterations; i++) {
       capturePromises.push(onTakePicturePressed());
-      await new Promise(resolve => setTimeout(() => resolve(undefined), 500));
+      await new Promise(resolve => setTimeout(() => resolve(undefined), 1000));
 
     }
 
